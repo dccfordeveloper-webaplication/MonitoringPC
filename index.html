@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MonitorGedung — Kontrol & Kunci Layar PC</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px; }
+
+    /* Auth Box */
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .auth-card h1 { font-size: 1.25rem; margin-bottom: 6px; }
+    .auth-card p { color: var(--muted); font-size: 0.875rem; margin-bottom: 18px; }
+
+    /* Topbar & Tabs */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+    .brand h1 { font-size: 1.15rem; }
+    .brand span { font-size: 0.8rem; color: var(--muted); }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Grid & Cards */
+    .grid-pcs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pc-title { font-weight: 700; font-size: 1rem; }
+    .pc-meta { font-size: 0.8rem; color: var(--muted); }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .b-online { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+    .b-offline { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
+    .b-locked { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+    .b-unlocked { background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); }
+
+    /* Forms & Buttons */
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: flex-end;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 160px; }
+    label { font-size: 0.78rem; color: var(--muted); }
+    input, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.875rem;
+      width: 100%;
+    }
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { filter: brightness(1.08); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); border-color: var(--success); color: #052e16; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); border-color: var(--warning); color: #1c1917; }
+    .btn-sm { padding: 5px 9px; font-size: 0.75rem; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+
+    .days-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .day-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .day-chip input { width: auto; }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--panel-2);
+      border: 1px solid var(--primary);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      z-index: 999;
+      display: none;
+    }
+    .hidden { display: none !important; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR LOGIN -->
+  <div id="authSection" class="auth-wrap">
+    <form id="loginForm" class="auth-card">
+      <h1>MonitorGedung Admin</h1>
+      <p>Masuk dengan akun Supabase Auth untuk mengontrol layar PC di gedung.</p>
+      <div class="form-row">
+        <div class="field">
+          <label for="emailInput">Email</label>
+          <input id="emailInput" type="email" required placeholder="admin@gedung.local" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="passwordInput">Password</label>
+          <input id="passwordInput" type="password" required placeholder="••••••••" />
+        </div>
+      </div>
+      <button type="submit" class="btn-primary" style="width: 100%; padding: 10px;">Masuk</button>
+      <div id="authError" style="color: #f87171; font-size: 0.8rem; margin-top: 10px;"></div>
+    </form>
+  </div>
+
+  <!-- LAYAR DASHBOARD UTAMA -->
+  <div id="appSection" class="container hidden">
+    <div class="topbar">
+      <div class="brand">
+        <h1>MonitorGedung — Kontrol &amp; Kunci Layar PC</h1>
+        <span id="userEmailLabel">Memuat sesi...</span>
+      </div>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button onclick="refreshAll()" class="btn-sm">Refresh Data</button>
+        <button onclick="logout()" class="btn-danger btn-sm">Keluar</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="pcs" onclick="switchTab('pcs')">Status &amp; Kunci PC</button>
+      <button class="tab-btn" data-tab="timers" onclick="switchTab('timers')">Timer &amp; Jadwal</button>
+      <button class="tab-btn" data-tab="remote" onclick="switchTab('remote')">Remote Control</button>
+      <button class="tab-btn" data-tab="manage" onclick="switchTab('manage')">Kelola PC &amp; Secret</button>
+      <button class="tab-btn" data-tab="logs" onclick="switchTab('logs')">Log Aktivitas</button>
+    </div>
+
+    <!-- TAB 1: STATUS & KUNCI PC -->
+    <section id="tab-pcs" class="tab-panel">
+      <div class="card">
+        <div class="form-row" style="margin-bottom: 0;">
+          <div class="field">
+            <label for="bulkLockMsg">Pesan Layar Terkunci (Opsional)</label>
+            <input id="bulkLockMsg" type="text" placeholder="Contoh: Waktu penggunaan telah habis / Istirahat siang" />
+          </div>
+          <button onclick="setAllLock(true)" class="btn-danger">Kunci Semua PC</button>
+          <button onclick="setAllLock(false)" class="btn-success">Buka Kunci Semua PC</button>
+        </div>
+      </div>
+      <div id="pcsGrid" class="grid-pcs"></div>
+    </section>
+
+    <!-- TAB 2: TIMER & JADWAL -->
+    <section id="tab-timers" class="tab-panel hidden">
+      <div class="card" style="margin-bottom: 16px;">
+        <h2 style="font-size: 1rem; margin-bottom: 10px;">Buat Timer Hitung Mundur</h2>
+        <form id="timerForm" class="form-row">
+          <div class="field">
+            <label>Target PC</label>
+            <select id="timerPcSelect"></select>
+          </div>
+          <div class="field">
+            <label>Judul / Keterangan</label>
+            <input id="timerTitle" type="text" placeholder="Misal: Kunci 30 menit" required />
+          </div>
+          <div class="field" style="max-width: 150px;">
+            <label>Durasi (Menit)</label>
+            <input id="timerMinutes" type="number" min="1" max="1440" value="15" required />
+          </div>
+          <div class="field" style="max-width: 160px;">
+            <label>Aksi Saat Habis</label>
+            <select id="timerAction">
+              <option value="lock">Kunci Layar (Lock)</option>
+              <option value="unlock">Buka Layar (Unlock)</option>
+            </select>
+          </div>
+          <button type="submit" class="btn-primary">Aktifkan Timer</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Judul</th>
+                <th>Target</th>
+                <th>Berakhir (UTC/Lokal)</th>
+                <th>Aksi</th>
+                <th>Status</th>
+                <th>Kontrol</th>
+              </tr>
+            </thead>
+            <tbody id="timersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 1rem; margin-bottom: 10px;">Buat Jadwal Otomatis Harian/Mingguan</h2>
+        <form id="scheduleForm">
+          <div class="form-row">
+            <div class="field">
+              <label>Target PC</label>
+              <select id="schedPcSelect"></select>
+            </div>
+            <div class="field">
+              <label>Nama Jadwal</label>
+              <input id="schedName" type="text" placeholder="Misal: Istirahat Siang" required />
+            </div>
+            <div class="field" style="max-width: 140px;">
+              <label>Jam Mulai</label>
+              <input id="schedStart" type="time" value="12:00" required />
+            </div>
+            <div class="field" style="max-width: 140px;">
+              <label>Jam Selesai</label>
+              <input id="schedEnd" type="time" value="13:00" required />
+            </div>
+            <div class="field" style="max-width: 160px;">
+              <label>Aksi Saat Mulai</label>
+              <select id="schedAction">
+                <option value="lock">Kunci Layar (Lock)</option>
+                <option value="unlock">Buka Layar (Unlock)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label>Hari Berlaku</label>
+              <div class="days-group" id="daysGroup">
+                <label class="day-chip"><input type="checkbox" value="1" checked /> Sen</label>
+                <label class="day-chip"><input type="checkbox" value="2" checked /> Sel</label>
+                <label class="day-chip"><input type="checkbox" value="3" checked /> Rab</label>
+                <label class="day-chip"><input type="checkbox" value="4" checked /> Kam</label>
+                <label class="day-chip"><input type="checkbox" value="5" checked /> Jum</label>
+                <label class="day-chip"><input type="checkbox" value="6" /> Sab</label>
+                <label class="day-chip"><input type="checkbox" value="0" /> Min</label>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary">Simpan Jadwal</button>
+          </div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nama Jadwal</th>
+                <th>Target</th>
+                <th>Hari</th>
+                <th>Jam</th>
+                <th>Aksi</th>
+                <th>Aktif</th>
+                <th>Kontrol</th>
+              </tr>
+            </thead>
+            <tbody id="schedulesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: REMOTE CONTROL RINGAN (TANPA LIVE VIEW) -->
+    <section id="tab-remote" class="tab-panel hidden">
+      <div class="card">
+        <h2 style="font-size: 1rem; margin-bottom: 6px;">Kirim Perintah Remote Control</h2>
+        <p class="pc-meta" style="margin-bottom: 12px;">
+          Tanpa live view layar—mengirim aksi ringan ke antrean PC klien dan memantau hasil eksekusinya.
+        </p>
+
+        <form id="remoteForm" class="form-row">
+          <div class="field">
+            <label>PC Tujuan</label>
+            <select id="remotePcSelect" required></select>
+          </div>
+          <div class="field">
+            <label>Jenis Perintah</label>
+            <select id="remoteType" onchange="renderRemotePayloadInput()">
+              <option value="lock">Lock Layar</option>
+              <option value="unlock">Unlock Layar</option>
+              <option value="restart">Restart PC</option>
+              <option value="shutdown">Shutdown PC</option>
+              <option value="hotkey">Kirim Hotkey</option>
+              <option value="run_cmd">Jalankan Perintah Whitelist</option>
+            </select>
+          </div>
+          <div id="remotePayloadBox" class="field" style="flex: 2;"></div>
+          <button type="submit" class="btn-primary">Kirim Perintah</button>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>PC</th>
+                <th>Perintah</th>
+                <th>Payload</th>
+                <th>Status</th>
+                <th>Hasil / Pesan</th>
+                <th>Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="commandsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: KELOLA PC & SECRET -->
+    <section id="tab-manage" class="tab-panel hidden">
+      <div class="card" style="margin-bottom: 16px;">
+        <h2 style="font-size: 1rem; margin-bottom: 10px;">Tambah PC Klien Baru</h2>
+        <form id="addPcForm" class="form-row">
+          <div class="field">
+            <label>PC ID (Harus Sama Persis dengan Hostname Windows)</label>
+            <input id="newPcId" type="text" required placeholder="Contoh: DESKTOP-HOI72Q0" />
+          </div>
+          <div class="field">
+            <label>Label / Nama PC</label>
+            <input id="newPcLabel" type="text" required placeholder="Contoh: PC Meja 01" />
+          </div>
+          <div class="field">
+            <label>Lokasi / Ruangan</label>
+            <input id="newPcLocation" type="text" placeholder="Contoh: Lantai 1 - Ruang Utama" />
+          </div>
+          <button type="submit" class="btn-success">+ Tambah PC</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 style="font-size: 1rem; margin-bottom: 10px;">Pengaturan Secret &amp; Interval Agen</h2>
+        <form id="settingsForm" class="form-row">
+          <div class="field" style="flex: 2;">
+            <label>Client Secret (Harus Sama dengan Agen PC Klien)</label>
+            <input id="secretInput" type="text" required />
+          </div>
+          <div class="field" style="max-width: 170px;">
+            <label>Heartbeat (Detik)</label>
+            <input id="hbInput" type="number" min="3" max="120" value="5" required />
+          </div>
+          <button type="submit" class="btn-primary">Simpan Pengaturan</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 5: LOG AKTIVITAS -->
+    <section id="tab-logs" class="tab-panel hidden">
+      <div class="card">
+        <h2 style="font-size: 1rem; margin-bottom: 10px;">Log Aktivitas Terbaru</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Waktu</th>
+                <th>PC</th>
+                <th>Event</th>
+                <th>Detail</th>
+              </tr>
+            </thead>
+            <tbody id="logsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SUPABASE_URL = "https://eixhclfdmechtcyatnwh.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpeGhjbGZkbWVjaHRjeWF0bndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzEyODksImV4cCI6MjExMjQ0NzI4OX0.kI1Lvtqj0p4I2JWxt1rjOnuNtPXxagP3SFhmC-oeL8A";
+    const OFFLINE_THRESHOLD_SEC = 20;
+
+    const DAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let state = {
+      pcs: [],
+      timers: [],
+      schedules: [],
+      commands: [],
+      logs: [],
+      settings: null,
+      pollTimer: null
+    };
+
+    function showToast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.borderColor = isError ? "#ef4444" : "#3b82f6";
+      el.style.display = "block";
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    function isPcOnline(pc) {
+      if (!pc.last_seen) return false;
+      const diffSec = (Date.now() - new Date(pc.last_seen).getTime()) / 1000;
+      return diffSec <= OFFLINE_THRESHOLD_SEC;
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "-";
+      return new Date(iso).toLocaleString("id-ID");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Auth
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      document.getElementById("authError").textContent = "";
+      const email = document.getElementById("emailInput").value.trim();
+      const password = document.getElementById("passwordInput").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        document.getElementById("authError").textContent = error.message;
+      }
+    });
+
+    async function logout() {
+      await sb.auth.signOut();
+    }
+
+    sb.auth.onAuthStateChange((_event, session) => {
+      if (session && session.user) {
+        document.getElementById("authSection").classList.add("hidden");
+        document.getElementById("appSection").classList.remove("hidden");
+        document.getElementById("userEmailLabel").textContent = `Login sebagai: ${session.user.email}`;
+        refreshAll();
+        if (!state.pollTimer) {
+          state.pollTimer = setInterval(refreshAll, 5000);
+        }
+      } else {
+        document.getElementById("appSection").classList.add("hidden");
+        document.getElementById("authSection").classList.remove("hidden");
+        if (state.pollTimer) {
+          clearInterval(state.pollTimer);
+          state.pollTimer = null;
+        }
+      }
+    });
+
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("hidden", panel.id !== `tab-${tabName}`);
+      });
+    }
+
+    async function refreshAll() {
+      try {
+        const [pcsRes, timersRes, schedRes, cmdRes, logRes, setRes] = await Promise.all([
+          sb.from("pcs").select("*").order("id", { ascending: true }),
+          sb.from("timers").select("*").order("created_at", { ascending: false }).limit(30),
+          sb.from("schedules").select("*").order("created_at", { ascending: false }),
+          sb.from("commands").select("*").order("created_at", { ascending: false }).limit(40),
+          sb.from("activity_logs").select("*").order("created_at", { ascending: false }).limit(50),
+          sb.from("settings").select("*").eq("id", 1).maybeSingle()
+        ]);
+
+        if (pcsRes.data) state.pcs = pcsRes.data;
+        if (timersRes.data) state.timers = timersRes.data;
+        if (schedRes.data) state.schedules = schedRes.data;
+        if (cmdRes.data) state.commands = cmdRes.data;
+        if (logRes.data) state.logs = logRes.data;
+        if (setRes.data) {
+          state.settings = setRes.data;
+          if (document.activeElement !== document.getElementById("secretInput")) {
+            document.getElementById("secretInput").value = setRes.data.client_secret || "";
+          }
+          if (document.activeElement !== document.getElementById("hbInput")) {
+            document.getElementById("hbInput").value = setRes.data.heartbeat_interval_sec || 5;
+          }
+        }
+
+        renderPcs();
+        renderPcSelects();
+        renderTimers();
+        renderSchedules();
+        renderCommands();
+        renderLogs();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderPcs() {
+      const grid = document.getElementById("pcsGrid");
+      if (!state.pcs.length) {
+        grid.innerHTML = `<div class="card"><p class="pc-meta">Belum ada PC terdaftar. Tambahkan di tab "Kelola PC &amp; Secret".</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = state.pcs.map((pc) => {
+        const online = isPcOnline(pc);
+        const locked = Boolean(pc.is_locked);
+        return `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="pc-title">${escapeHtml(pc.label || pc.id)}</div>
+                <div class="pc-meta mono">${escapeHtml(pc.id)} ${pc.location ? "• " + escapeHtml(pc.location) : ""}</div>
+              </div>
+              <button class="btn-danger btn-sm" onclick="deletePc('${escapeHtml(pc.id)}')">Hapus</button>
+            </div>
+            <div class="badges">
+              <span class="badge ${online ? "b-online" : "b-offline"}">${online ? "Online" : "Offline"}</span>
+              <span class="badge ${locked ? "b-locked" : "b-unlocked"}">${locked ? "Terkunci" : "Terbuka"}</span>
+              <span class="badge" style="background: rgba(148,163,184,0.14); color: #cbd5e1;">${escapeHtml(pc.lock_reason || "unlocked")}</span>
+            </div>
+            <div class="pc-meta">Heartbeat: ${fmtDate(pc.last_seen)}</div>
+            ${pc.lock_message ? `<div class="pc-meta" style="margin-top:4px;">Pesan: "${escapeHtml(pc.lock_message)}"</div>` : ""}
+            <div class="actions">
+              <button class="btn-danger btn-sm" onclick="setSingleLock('${escapeHtml(pc.id)}', true)">Kunci</button>
+              <button class="btn-success btn-sm" onclick="setSingleLock('${escapeHtml(pc.id)}', false)">Buka Kunci</button>
+              <button class="btn-warning btn-sm" onclick="sendQuickCommand('${escapeHtml(pc.id)}', 'restart')">Restart</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPcSelects() {
+      const optionsAll = `<option value="">Semua PC</option>` + state.pcs.map(
+        (p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.id)} (${escapeHtml(p.label)})</option>`
+      ).join("");
+      const optionsSingle = state.pcs.map(
+        (p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.id)} (${escapeHtml(p.label)})</option>`
+      ).join("");
+
+      const tSel = document.getElementById("timerPcSelect");
+      const sSel = document.getElementById("schedPcSelect");
+      const rSel = document.getElementById("remotePcSelect");
+      const prevT = tSel.value, prevS = sSel.value, prevR = rSel.value;
+
+      tSel.innerHTML = optionsAll;
+      sSel.innerHTML = optionsAll;
+      rSel.innerHTML = optionsSingle || `<option value="">Tidak ada PC</option>`;
+
+      if (prevT) tSel.value = prevT;
+      if (prevS) sSel.value = prevS;
+      if (prevR) rSel.value = prevR;
+    }
+
+    async function setSingleLock(pcId, locked) {
+      const msgInput = document.getElementById("bulkLockMsg").value.trim();
+      const { error } = await sb.from("pcs").update({
+        is_locked: locked,
+        lock_reason: locked ? "manual" : "unlocked",
+        lock_message: locked ? (msgInput || "Layar dikunci oleh admin gedung.") : ""
+      }).eq("id", pcId);
+
+      if (error) return showToast("Gagal mengubah status kunci: " + error.message, true);
+      showToast(locked ? `PC ${pcId} dikunci` : `PC ${pcId} dibuka`);
+      refreshAll();
+    }
+
+    async function setAllLock(locked) {
+      if (!state.pcs.length) return;
+      const msgInput = document.getElementById("bulkLockMsg").value.trim();
+      const { error } = await sb.from("pcs").update({
+        is_locked: locked,
+        lock_reason: locked ? "manual" : "unlocked",
+        lock_message: locked ? (msgInput || "Layar dikunci oleh admin gedung.") : ""
+      }).neq("id", "");
+
+      if (error) return showToast("Gagal mengubah status massal: " + error.message, true);
+      showToast(locked ? "Semua PC dikunci" : "Semua PC dibuka");
+      refreshAll();
+    }
+
+    // Timers
+    document.getElementById("timerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pcId = document.getElementById("timerPcSelect").value || null;
+      const title = document.getElementById("timerTitle").value.trim();
+      const minutes = parseInt(document.getElementById("timerMinutes").value, 10);
+      const action = document.getElementById("timerAction").value;
+      const endsAt = new Date(Date.now() + minutes * 60 * 1000).toISOString();
+
+      const { error } = await sb.from("timers").insert({
+        pc_id: pcId,
+        title,
+        duration_seconds: minutes * 60,
+        ends_at: endsAt,
+        action_on_expire: action,
+        is_active: true
+      });
+      if (error) return showToast("Gagal membuat timer: " + error.message, true);
+      showToast("Timer aktif");
+      e.target.reset();
+      document.getElementById("timerMinutes").value = 15;
+      refreshAll();
+    });
+
+    async function toggleTimer(id, active) {
+      const { error } = await sb.from("timers").update({ is_active: active }).eq("id", id);
+      if (error) return showToast(error.message, true);
+      refreshAll();
+    }
+
+    function renderTimers() {
+      const tbody = document.getElementById("timersBody");
+      if (!state.timers.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="pc-meta">Belum ada timer.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.timers.map((t) => `
+        <tr>
+          <td>${escapeHtml(t.title || "-")}</td>
+          <td class="mono">${escapeHtml(t.pc_id || "SEMUA PC")}</td>
+          <td>${fmtDate(t.ends_at)}</td>
+          <td><span class="badge ${t.action_on_expire === "lock" ? "b-locked" : "b-unlocked"}">${escapeHtml(t.action_on_expire)}</span></td>
+          <td>${t.is_active ? "Aktif" : "Nonaktif"}</td>
+          <td>
+            <button class="btn-sm" onclick="toggleTimer('${t.id}', ${!t.is_active})">${t.is_active ? "Matikan" : "Aktifkan"}</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // Schedules
+    document.getElementById("scheduleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pcId = document.getElementById("schedPcSelect").value || null;
+      const name = document.getElementById("schedName").value.trim();
+      const start = document.getElementById("schedStart").value;
+      const end = document.getElementById("schedEnd").value;
+      const action = document.getElementById("schedAction").value;
+      const days = Array.from(document.querySelectorAll("#daysGroup input:checked")).map((c) => parseInt(c.value, 10));
+
+      if (!days.length) return showToast("Pilih minimal satu hari", true);
+
+      const { error } = await sb.from("schedules").insert({
+        pc_id: pcId,
+        name,
+        days_of_week: days,
+        start_time: start.length === 5 ? start + ":00" : start,
+        end_time: end.length === 5 ? end + ":00" : end,
+        action_on_start: action,
+        action_on_end: action === "lock" ? "unlock" : "none",
+        is_active: true
+      });
+      if (error) return showToast("Gagal menyimpan jadwal: " + error.message, true);
+      showToast("Jadwal tersimpan");
+      e.target.reset();
+      refreshAll();
+    });
+
+    async function toggleSchedule(id, active) {
+      const { error } = await sb.from("schedules").update({ is_active: active }).eq("id", id);
+      if (error) return showToast(error.message, true);
+      refreshAll();
+    }
+
+    async function deleteSchedule(id) {
+      const { error } = await sb.from("schedules").delete().eq("id", id);
+      if (error) return showToast(error.message, true);
+      showToast("Jadwal dihapus");
+      refreshAll();
+    }
+
+    function renderSchedules() {
+      const tbody = document.getElementById("schedulesBody");
+      if (!state.schedules.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="pc-meta">Belum ada jadwal.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.schedules.map((s) => {
+        const daysStr = (s.days_of_week || []).map((d) => DAY_NAMES[d] || d).join(", ");
+        return `
+          <tr>
+            <td>${escapeHtml(s.name)}</td>
+            <td class="mono">${escapeHtml(s.pc_id || "SEMUA PC")}</td>
+            <td>${escapeHtml(daysStr)}</td>
+            <td class="mono">${escapeHtml(String(s.start_time).slice(0,5))} - ${escapeHtml(String(s.end_time).slice(0,5))}</td>
+            <td>${escapeHtml(s.action_on_start)}</td>
+            <td>${s.is_active ? "Aktif" : "Nonaktif"}</td>
+            <td>
+              <button class="btn-sm" onclick="toggleSchedule('${s.id}', ${!s.is_active})">${s.is_active ? "Matikan" : "Aktifkan"}</button>
+              <button class="btn-danger btn-sm" onclick="deleteSchedule('${s.id}')">Hapus</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    // Remote Control
+    function renderRemotePayloadInput() {
+      const type = document.getElementById("remoteType").value;
+      const box = document.getElementById("remotePayloadBox");
+      if (type === "lock") {
+        box.innerHTML = `<label>Pesan Kunci</label><input id="remotePayloadVal" type="text" placeholder="Layar dikunci via remote control" />`;
+      } else if (type === "hotkey") {
+        box.innerHTML = `<label>Kombinasi Tombol (pisahkan koma)</label><input id="remotePayloadVal" type="text" placeholder="alt, tab atau ctrl, alt, delete" />`;
+      } else if (type === "run_cmd") {
+        box.innerHTML = `<label>Perintah Whitelist (ipconfig, ping ..., systeminfo, whoami, tasklist)</label><input id="remotePayloadVal" type="text" placeholder="ipconfig" />`;
+      } else {
+        box.innerHTML = `<label>Parameter</label><input id="remotePayloadVal" type="text" value="-" disabled />`;
+      }
+    }
+    renderRemotePayloadInput();
+
+    document.getElementById("remoteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pcId = document.getElementById("remotePcSelect").value;
+      const type = document.getElementById("remoteType").value;
+      if (!pcId) return showToast("Pilih PC tujuan terlebih dahulu", true);
+
+      let payload = {};
+      const raw = (document.getElementById("remotePayloadVal")?.value || "").trim();
+      if (type === "lock" && raw && raw !== "-") {
+        payload = { message: raw };
+      } else if (type === "hotkey") {
+        const keys = raw.split(",").map((k) => k.trim()).filter(Boolean);
+        if (!keys.length) return showToast("Isi kombinasi tombol hotkey", true);
+        payload = { keys };
+      } else if (type === "run_cmd") {
+        if (!raw) return showToast("Isi perintah whitelist", true);
+        payload = { command: raw };
+      }
+
+      const { error } = await sb.from("commands").insert({
+        pc_id: pcId,
+        command_type: type,
+        payload,
+        status: "pending"
+      });
+      if (error) return showToast("Gagal mengirim perintah: " + error.message, true);
+      showToast(`Perintah ${type} dikirim ke ${pcId}`);
+      refreshAll();
+    });
+
+    async function sendQuickCommand(pcId, commandType) {
+      const { error } = await sb.from("commands").insert({
+        pc_id: pcId,
+        command_type: commandType,
+        payload: {},
+        status: "pending"
+      });
+      if (error) return showToast(error.message, true);
+      showToast(`Perintah ${commandType} dikirim ke ${pcId}`);
+      refreshAll();
+    }
+
+    function renderCommands() {
+      const tbody = document.getElementById("commandsBody");
+      if (!state.commands.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="pc-meta">Belum ada riwayat perintah.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.commands.map((c) => `
+        <tr>
+          <td class="mono">${escapeHtml(c.pc_id)}</td>
+          <td class="mono">${escapeHtml(c.command_type)}</td>
+          <td class="mono">${escapeHtml(JSON.stringify(c.payload || {}))}</td>
+          <td><span class="badge ${c.status === "executed" ? "b-online" : c.status === "failed" ? "b-offline" : "b-locked"}">${escapeHtml(c.status)}</span></td>
+          <td>${escapeHtml(c.result_message || "-")}</td>
+          <td>${fmtDate(c.created_at)}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Manage PC & Secret
+    document.getElementById("addPcForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("newPcId").value.trim();
+      const label = document.getElementById("newPcLabel").value.trim();
+      const location = document.getElementById("newPcLocation").value.trim();
+
+      const { error } = await sb.from("pcs").upsert({ id, label, location });
+      if (error) return showToast("Gagal menambah PC: " + error.message, true);
+      showToast(`PC ${id} tersimpan`);
+      e.target.reset();
+      refreshAll();
+    });
+
+    async function deletePc(pcId) {
+      if (!confirm(`Hapus PC ${pcId} dari daftar?`)) return;
+      const { error } = await sb.from("pcs").delete().eq("id", pcId);
+      if (error) return showToast("Gagal menghapus PC: " + error.message, true);
+      showToast(`PC ${pcId} dihapus`);
+      refreshAll();
+    }
+
+    document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const clientSecret = document.getElementById("secretInput").value.trim();
+      const hb = parseInt(document.getElementById("hbInput").value, 10);
+      if (!clientSecret) return showToast("Client Secret tidak boleh kosong", true);
+
+      const { error } = await sb.from("settings").update({
+        client_secret: clientSecret,
+        heartbeat_interval_sec: hb,
+        updated_at: new Date().toISOString()
+      }).eq("id", 1);
+
+      if (error) return showToast("Gagal menyimpan pengaturan: " + error.message, true);
+      showToast("Pengaturan tersimpan");
+      refreshAll();
+    });
+
+    function renderLogs() {
+      const tbody = document.getElementById("logsBody");
+      if (!state.logs.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="pc-meta">Belum ada log aktivitas.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.logs.map((l) => `
+        <tr>
+          <td>${fmtDate(l.created_at)}</td>
+          <td class="mono">${escapeHtml(l.pc_id || "-")}</td>
+          <td class="mono">${escapeHtml(l.event_type)}</td>
+          <td>${escapeHtml(l.detail || "-")}</td>
+        </tr>
+      `).join("");
+    }
+  </script>
+</body>
+</html>
