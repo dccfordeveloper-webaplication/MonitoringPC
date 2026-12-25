@@ -105,10 +105,27 @@
     }
     .summary-pill strong { color: var(--text); }
 
+    .selection-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .selection-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
     /* Grid & Cards */
     .grid-pcs {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
       gap: 14px;
       margin-top: 14px;
     }
@@ -118,6 +135,10 @@
       border-radius: 12px;
       padding: 16px;
     }
+    .card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.45);
+    }
     .card-header {
       display: flex;
       justify-content: space-between;
@@ -125,7 +146,26 @@
       gap: 8px;
       margin-bottom: 10px;
     }
-    .pc-title { font-weight: 700; font-size: 1rem; }
+    .card-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      min-width: 0;
+    }
+    .pc-check {
+      width: 17px;
+      height: 17px;
+      margin-top: 3px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .card-header-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pc-title { font-weight: 700; font-size: 1rem; word-break: break-word; }
     .pc-meta { font-size: 0.8rem; color: var(--muted); }
 
     .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
@@ -160,6 +200,10 @@
       padding: 8px 10px;
       font-size: 0.875rem;
       width: 100%;
+    }
+    input:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
     button {
       background: var(--panel-2);
@@ -216,8 +260,36 @@
       font-size: 0.82rem;
       cursor: pointer;
       user-select: none;
+      white-space: nowrap;
     }
     .toggle-chip input { width: auto; }
+
+    /* Modal Edit PC */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 950;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-header h2 { font-size: 1.05rem; }
 
     .toast {
       position: fixed;
@@ -286,6 +358,17 @@
       <div class="card">
         <div id="pcsSummary" class="summary-bar"></div>
         <div class="form-row" style="margin-bottom: 0;">
+          <div class="field" style="max-width: 220px;">
+            <label for="locationFilterSelect">Filter Lokasi / Lantai</label>
+            <select id="locationFilterSelect" onchange="renderPcs()">
+              <option value="">Semua Lokasi</option>
+              <option value="Lantai 1">Lantai 1</option>
+              <option value="Lantai 2">Lantai 2</option>
+              <option value="Lantai 3">Lantai 3</option>
+              <option value="Gedung">Gedung</option>
+              <option value="Auto-USB">Auto-USB</option>
+            </select>
+          </div>
           <div class="field">
             <label for="bulkLockMsg">Pesan Layar Terkunci (Opsional)</label>
             <input id="bulkLockMsg" type="text" placeholder="Contoh: Waktu penggunaan telah habis / Istirahat siang" />
@@ -296,6 +379,20 @@
           </label>
           <button onclick="setAllLock(true)" class="btn-danger">Kunci Semua PC</button>
           <button onclick="setAllLock(false)" class="btn-success">Buka Kunci Semua PC</button>
+        </div>
+
+        <div class="selection-bar">
+          <div class="selection-actions">
+            <span id="selectedCountLabel" class="pc-meta">0 PC dipilih</span>
+            <button type="button" class="btn-sm" onclick="selectVisiblePcs(true)">Pilih Tampilan</button>
+            <button type="button" class="btn-sm" onclick="selectVisiblePcs(false)">Bersihkan Pilihan</button>
+          </div>
+          <div class="selection-actions">
+            <button type="button" class="btn-danger btn-sm" onclick="sendBulkCommand('lock')">Kunci Terpilih</button>
+            <button type="button" class="btn-success btn-sm" onclick="sendBulkCommand('unlock')">Buka Terpilih</button>
+            <button type="button" class="btn-warning btn-sm" onclick="sendBulkCommand('restart')">Restart Terpilih</button>
+            <button type="button" class="btn-danger btn-sm" onclick="sendBulkCommand('shutdown')">Shutdown Terpilih</button>
+          </div>
         </div>
       </div>
       <div id="pcsGrid" class="grid-pcs"></div>
@@ -415,7 +512,7 @@
       <div class="card">
         <h2 style="font-size: 1rem; margin-bottom: 6px;">Kirim Perintah Remote Control</h2>
         <p class="pc-meta" style="margin-bottom: 12px;">
-          Tanpa live view layar—mengirim aksi ringan ke antrean PC klien dan memantau hasil eksekusinya.
+          Bisa menargetkan 1 PC, semua PC yang dicentang di tab Status &amp; Kunci PC, atau semua PC.
         </p>
 
         <form id="remoteForm" class="form-row">
@@ -469,10 +566,22 @@
             <label>Label / Nama PC</label>
             <input id="newPcLabel" type="text" required placeholder="Contoh: PC Meja 01" />
           </div>
-          <div class="field">
-            <label>Lokasi / Ruangan</label>
-            <input id="newPcLocation" type="text" placeholder="Contoh: Lantai 1 - Ruang Utama" />
+          <div class="field" style="max-width: 160px;">
+            <label>Lantai</label>
+            <select id="newPcFloor" onchange="syncFloorInput('newPcFloor', 'newPcRoom', 'newPcLocation')">
+              <option value="Lantai 1">Lantai 1</option>
+              <option value="Lantai 2">Lantai 2</option>
+              <option value="Lantai 3">Lantai 3</option>
+              <option value="Gedung">Gedung</option>
+              <option value="Auto-USB">Auto-USB</option>
+              <option value="Kustom">Kustom</option>
+            </select>
           </div>
+          <div class="field">
+            <label>Ruangan / Detail</label>
+            <input id="newPcRoom" type="text" placeholder="Contoh: Ruang Utama" oninput="syncFloorInput('newPcFloor', 'newPcRoom', 'newPcLocation')" />
+          </div>
+          <input id="newPcLocation" type="hidden" value="Lantai 1" />
           <button type="submit" class="btn-success">+ Tambah PC</button>
         </form>
       </div>
@@ -514,6 +623,55 @@
     </section>
   </div>
 
+  <!-- MODAL EDIT NAMA & LOKASI PC -->
+  <div id="editPcModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeEditPcModal()">
+    <form id="editPcForm" class="modal-card">
+      <div class="modal-header">
+        <h2>Edit Identitas &amp; Lokasi PC</h2>
+        <button type="button" class="btn-sm" onclick="closeEditPcModal()">✕</button>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="editPcIdInput">PC ID (Hostname Windows — Tetap)</label>
+          <input id="editPcIdInput" type="text" class="mono" disabled />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="editPcLabelInput">Nama / Label PC</label>
+          <input id="editPcLabelInput" type="text" required placeholder="Contoh: PC Meja 01" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field" style="max-width: 165px;">
+          <label for="editPcFloorSelect">Lantai / Kategori</label>
+          <select id="editPcFloorSelect" onchange="syncEditLocationPreview()">
+            <option value="Lantai 1">Lantai 1</option>
+            <option value="Lantai 2">Lantai 2</option>
+            <option value="Lantai 3">Lantai 3</option>
+            <option value="Gedung">Gedung</option>
+            <option value="Auto-USB">Auto-USB</option>
+            <option value="Kustom">Kustom</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="editPcRoomInput">Ruangan / Keterangan</label>
+          <input id="editPcRoomInput" type="text" placeholder="Contoh: Ruang Utama" oninput="syncEditLocationPreview()" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="editPcLocationInput">Lokasi Tersimpan (Urutan Dashboard)</label>
+          <input id="editPcLocationInput" type="text" required placeholder="Contoh: Lantai 1 • Ruang Utama" />
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px;">
+        <button type="button" onclick="closeEditPcModal()">Batal</button>
+        <button type="submit" class="btn-primary">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -532,6 +690,7 @@
       commands: [],
       logs: [],
       settings: null,
+      selectedIds: new Set(),
       pollTimer: null
     };
 
@@ -554,6 +713,56 @@
       const loc = String(pc.location || "").trim().toLowerCase();
       const recent = pc.created_at && (Date.now() - new Date(pc.created_at).getTime()) < AUTO_NEW_WINDOW_MS;
       return !loc || loc === "auto-usb" || Boolean(recent);
+    }
+
+    function getLocationRank(location) {
+      const loc = String(location || "").trim().toLowerCase();
+      if (!loc) return 90;
+      if (loc.includes("lantai 1") || loc.includes("lt 1") || loc.includes("lt. 1") || loc.includes("lt1")) return 1;
+      if (loc.includes("lantai 2") || loc.includes("lt 2") || loc.includes("lt. 2") || loc.includes("lt2")) return 2;
+      if (loc.includes("lantai 3") || loc.includes("lt 3") || loc.includes("lt. 3") || loc.includes("lt3")) return 3;
+      if (loc.includes("gedung")) return 4;
+      if (loc === "auto-usb") return 98;
+      return 50;
+    }
+
+    function comparePcsByLocation(a, b) {
+      const rankA = getLocationRank(a.location);
+      const rankB = getLocationRank(b.location);
+      if (rankA !== rankB) return rankA - rankB;
+
+      const locA = String(a.location || "").trim().toLowerCase();
+      const locB = String(b.location || "").trim().toLowerCase();
+      if (locA !== locB) return locA.localeCompare(locB, "id");
+
+      const nameA = String(a.label || a.id || "").toLowerCase();
+      const nameB = String(b.label || b.id || "").toLowerCase();
+      return nameA.localeCompare(nameB, "id");
+    }
+
+    function parseLocationParts(location) {
+      const raw = String(location || "").trim();
+      const lower = raw.toLowerCase();
+      if (!raw) return { floor: "Lantai 1", room: "", location: "" };
+      if (lower === "auto-usb") return { floor: "Auto-USB", room: "", location: raw };
+      if (lower.startsWith("lantai 1")) return { floor: "Lantai 1", room: raw.replace(/^lantai 1\s*[•\-–—]?\s*/i, ""), location: raw };
+      if (lower.startsWith("lantai 2")) return { floor: "Lantai 2", room: raw.replace(/^lantai 2\s*[•\-–—]?\s*/i, ""), location: raw };
+      if (lower.startsWith("lantai 3")) return { floor: "Lantai 3", room: raw.replace(/^lantai 3\s*[•\-–—]?\s*/i, ""), location: raw };
+      if (lower.startsWith("gedung")) return { floor: "Gedung", room: raw.replace(/^gedung\s*[•\-–—]?\s*/i, ""), location: raw };
+      return { floor: "Kustom", room: "", location: raw };
+    }
+
+    function syncFloorInput(floorId, roomId, hiddenId) {
+      const floor = document.getElementById(floorId).value;
+      const room = document.getElementById(roomId).value.trim();
+      const hidden = document.getElementById(hiddenId);
+      if (floor === "Kustom") {
+        hidden.value = room;
+      } else if (room) {
+        hidden.value = `${floor} • ${room}`;
+      } else {
+        hidden.value = floor;
+      }
     }
 
     function fmtDate(iso) {
@@ -616,7 +825,7 @@
     async function refreshAll() {
       try {
         const [pcsRes, timersRes, schedRes, cmdRes, logRes, setRes] = await Promise.all([
-          sb.from("pcs").select("*").order("id", { ascending: true }),
+          sb.from("pcs").select("*"),
           sb.from("timers").select("*").order("created_at", { ascending: false }).limit(30),
           sb.from("schedules").select("*").order("created_at", { ascending: false }),
           sb.from("commands").select("*").order("created_at", { ascending: false }).limit(40),
@@ -624,7 +833,11 @@
           sb.from("settings").select("*").eq("id", 1).maybeSingle()
         ]);
 
-        if (pcsRes.data) state.pcs = pcsRes.data;
+        if (pcsRes.data) {
+          state.pcs = [...pcsRes.data].sort(comparePcsByLocation);
+          const validIds = new Set(state.pcs.map((p) => p.id));
+          state.selectedIds = new Set(Array.from(state.selectedIds).filter((id) => validIds.has(id)));
+        }
         if (timersRes.data) state.timers = timersRes.data;
         if (schedRes.data) state.schedules = schedRes.data;
         if (cmdRes.data) state.commands = cmdRes.data;
@@ -639,6 +852,7 @@
           }
         }
 
+        renderLocationFilterOptions();
         renderPcs();
         renderPcSelects();
         renderTimers();
@@ -648,6 +862,64 @@
       } catch (err) {
         console.error(err);
       }
+    }
+
+    function renderLocationFilterOptions() {
+      const sel = document.getElementById("locationFilterSelect");
+      const current = sel.value;
+      const defaults = ["Lantai 1", "Lantai 2", "Lantai 3", "Gedung", "Auto-USB"];
+      const customLocs = Array.from(new Set(
+        state.pcs.map((p) => String(p.location || "").trim()).filter(Boolean)
+      )).sort(comparePcsByLocation);
+
+      const options = [`<option value="">Semua Lokasi</option>`];
+      const seen = new Set([""]);
+
+      for (const loc of [...defaults, ...customLocs]) {
+        const key = loc.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        options.push(`<option value="${escapeHtml(loc)}">${escapeHtml(loc)}</option>`);
+      }
+
+      sel.innerHTML = options.join("");
+      if (current && Array.from(sel.options).some((o) => o.value === current)) {
+        sel.value = current;
+      }
+    }
+
+    function getFilteredPcs() {
+      const onlyAuto = document.getElementById("onlyAutoNewToggle")?.checked;
+      const locFilter = String(document.getElementById("locationFilterSelect")?.value || "").trim().toLowerCase();
+
+      return state.pcs.filter((pc) => {
+        if (onlyAuto && !isPcAutoNew(pc)) return false;
+        if (locFilter) {
+          const pcLoc = String(pc.location || "").trim().toLowerCase();
+          if (!pcLoc.includes(locFilter)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderSelectionLabel() {
+      const count = state.selectedIds.size;
+      document.getElementById("selectedCountLabel").textContent = `${count} PC dipilih`;
+    }
+
+    function togglePcSelection(pcId, checked) {
+      if (checked) state.selectedIds.add(pcId);
+      else state.selectedIds.delete(pcId);
+      renderPcs();
+    }
+
+    function selectVisiblePcs(select) {
+      const list = getFilteredPcs();
+      for (const pc of list) {
+        if (select) state.selectedIds.add(pc.id);
+        else state.selectedIds.delete(pc.id);
+      }
+      renderPcs();
     }
 
     function renderPcsSummary() {
@@ -666,16 +938,12 @@
 
     function renderPcs() {
       renderPcsSummary();
+      renderSelectionLabel();
       const grid = document.getElementById("pcsGrid");
-      const onlyAuto = document.getElementById("onlyAutoNewToggle")?.checked;
-      const list = onlyAuto ? state.pcs.filter(isPcAutoNew) : state.pcs;
+      const list = getFilteredPcs();
 
       if (!list.length) {
-        grid.innerHTML = `<div class="card"><p class="pc-meta">${
-          onlyAuto
-            ? "Tidak ada PC yang cocok dengan filter Auto-Daftar."
-            : 'Belum ada PC terdaftar. Tambahkan di tab "Kelola PC &amp; Secret".'
-        }</p></div>`;
+        grid.innerHTML = `<div class="card"><p class="pc-meta">Tidak ada PC yang cocok dengan filter saat ini.</p></div>`;
         return;
       }
 
@@ -683,14 +951,27 @@
         const online = isPcOnline(pc);
         const locked = Boolean(pc.is_locked);
         const autoNew = isPcAutoNew(pc);
+        const checked = state.selectedIds.has(pc.id);
         return `
-          <div class="card">
+          <div class="card ${checked ? "selected" : ""}">
             <div class="card-header">
-              <div>
-                <div class="pc-title">${escapeHtml(pc.label || pc.id)}</div>
-                <div class="pc-meta mono">${escapeHtml(pc.id)} ${pc.location ? "• " + escapeHtml(pc.location) : ""}</div>
+              <div class="card-title-wrap">
+                <input
+                  type="checkbox"
+                  class="pc-check"
+                  ${checked ? "checked" : ""}
+                  onchange="togglePcSelection('${escapeHtml(pc.id)}', this.checked)"
+                  aria-label="Pilih ${escapeHtml(pc.label || pc.id)}"
+                />
+                <div>
+                  <div class="pc-title">${escapeHtml(pc.label || pc.id)}</div>
+                  <div class="pc-meta mono">${escapeHtml(pc.id)} ${pc.location ? "• " + escapeHtml(pc.location) : ""}</div>
+                </div>
               </div>
-              <button class="btn-danger btn-sm" onclick="deletePc('${escapeHtml(pc.id)}')">Hapus</button>
+              <div class="card-header-actions">
+                <button class="btn-sm" onclick="openEditPcModal('${escapeHtml(pc.id)}')">Edit</button>
+                <button class="btn-danger btn-sm" onclick="deletePc('${escapeHtml(pc.id)}')">Hapus</button>
+              </div>
             </div>
             <div class="badges">
               <span class="badge ${online ? "b-online" : "b-offline"}">${online ? "Online" : "Offline"}</span>
@@ -710,13 +991,77 @@
       }).join("");
     }
 
+    // Modal Edit Nama & Lokasi PC
+    function openEditPcModal(pcId) {
+      const pc = state.pcs.find((p) => p.id === pcId);
+      if (!pc) return;
+      const parts = parseLocationParts(pc.location);
+      document.getElementById("editPcIdInput").value = pc.id;
+      document.getElementById("editPcLabelInput").value = pc.label || pc.id;
+      document.getElementById("editPcFloorSelect").value = parts.floor;
+      document.getElementById("editPcRoomInput").value = parts.room;
+      document.getElementById("editPcLocationInput").value = parts.location;
+      document.getElementById("editPcModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("editPcLabelInput").focus(), 30);
+    }
+
+    function syncEditLocationPreview() {
+      const floor = document.getElementById("editPcFloorSelect").value;
+      const room = document.getElementById("editPcRoomInput").value.trim();
+      const locInput = document.getElementById("editPcLocationInput");
+      if (floor === "Kustom") {
+        if (room) locInput.value = room;
+      } else if (room) {
+        locInput.value = `${floor} • ${room}`;
+      } else {
+        locInput.value = floor;
+      }
+    }
+
+    function closeEditPcModal() {
+      document.getElementById("editPcModal").classList.add("hidden");
+    }
+
+    document.getElementById("editPcForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editPcIdInput").value.trim();
+      const label = document.getElementById("editPcLabelInput").value.trim();
+      const location = document.getElementById("editPcLocationInput").value.trim();
+
+      if (!label) return showToast("Nama PC tidak boleh kosong", true);
+
+      const { error } = await sb
+        .from("pcs")
+        .update({ label, location })
+        .eq("id", id);
+
+      if (error) return showToast("Gagal menyimpan perubahan PC: " + error.message, true);
+      closeEditPcModal();
+      showToast(`Identitas & lokasi PC ${id} diperbarui`);
+      refreshAll();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !document.getElementById("editPcModal").classList.contains("hidden")) {
+        closeEditPcModal();
+      }
+    });
+
     function renderPcSelects() {
       const optionsAll = `<option value="">Semua PC</option>` + state.pcs.map(
-        (p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.id)} (${escapeHtml(p.label)})</option>`
+        (p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.location ? p.location + " - " : "")}${escapeHtml(p.label || p.id)} (${escapeHtml(p.id)})</option>`
       ).join("");
-      const optionsSingle = state.pcs.map(
-        (p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.id)} (${escapeHtml(p.label)})</option>`
-      ).join("");
+
+      const selectedOpt = state.selectedIds.size
+        ? `<option value="__SELECTED__">PC Terpilih (${state.selectedIds.size} PC)</option>`
+        : "";
+
+      const optionsRemote =
+        selectedOpt +
+        `<option value="__ALL__">Semua PC (${state.pcs.length} PC)</option>` +
+        state.pcs.map(
+          (p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.location ? p.location + " - " : "")}${escapeHtml(p.label || p.id)} (${escapeHtml(p.id)})</option>`
+        ).join("");
 
       const tSel = document.getElementById("timerPcSelect");
       const sSel = document.getElementById("schedPcSelect");
@@ -725,11 +1070,15 @@
 
       tSel.innerHTML = optionsAll;
       sSel.innerHTML = optionsAll;
-      rSel.innerHTML = optionsSingle || `<option value="">Tidak ada PC</option>`;
+      rSel.innerHTML = optionsRemote || `<option value="">Tidak ada PC</option>`;
 
       if (prevT) tSel.value = prevT;
       if (prevS) sSel.value = prevS;
-      if (prevR) rSel.value = prevR;
+      if (prevR && Array.from(rSel.options).some((o) => o.value === prevR)) {
+        rSel.value = prevR;
+      } else if (selectedOpt) {
+        rSel.value = "__SELECTED__";
+      }
     }
 
     async function setSingleLock(pcId, locked) {
@@ -756,6 +1105,36 @@
 
       if (error) return showToast("Gagal mengubah status massal: " + error.message, true);
       showToast(locked ? "Semua PC dikunci" : "Semua PC dibuka");
+      refreshAll();
+    }
+
+    async function sendBulkCommand(commandType, payload = {}) {
+      const ids = Array.from(state.selectedIds);
+      if (!ids.length) return showToast("Centang minimal satu PC terlebih dahulu", true);
+
+      if (commandType === "lock" || commandType === "unlock") {
+        const locked = commandType === "lock";
+        const msgInput = document.getElementById("bulkLockMsg").value.trim();
+        const { error } = await sb.from("pcs").update({
+          is_locked: locked,
+          lock_reason: locked ? "manual" : "unlocked",
+          lock_message: locked ? (payload.message || msgInput || "Layar dikunci oleh admin gedung.") : ""
+        }).in("id", ids);
+
+        if (error) return showToast("Gagal memperbarui kunci PC terpilih: " + error.message, true);
+        showToast(locked ? `${ids.length} PC terpilih dikunci` : `${ids.length} PC terpilih dibuka`);
+        return refreshAll();
+      }
+
+      const rows = ids.map((pcId) => ({
+        pc_id: pcId,
+        command_type: commandType,
+        payload,
+        status: "pending"
+      }));
+      const { error } = await sb.from("commands").insert(rows);
+      if (error) return showToast("Gagal mengirim perintah massal: " + error.message, true);
+      showToast(`Perintah ${commandType} dikirim ke ${ids.length} PC terpilih`);
       refreshAll();
     }
 
@@ -893,9 +1272,20 @@
 
     document.getElementById("remoteForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const pcId = document.getElementById("remotePcSelect").value;
+      const target = document.getElementById("remotePcSelect").value;
       const type = document.getElementById("remoteType").value;
-      if (!pcId) return showToast("Pilih PC tujuan terlebih dahulu", true);
+      if (!target) return showToast("Pilih PC tujuan terlebih dahulu", true);
+
+      let targetIds = [];
+      if (target === "__SELECTED__") {
+        targetIds = Array.from(state.selectedIds);
+        if (!targetIds.length) return showToast("Tidak ada PC yang dicentang", true);
+      } else if (target === "__ALL__") {
+        targetIds = state.pcs.map((p) => p.id);
+        if (!targetIds.length) return showToast("Belum ada PC terdaftar", true);
+      } else {
+        targetIds = [target];
+      }
 
       let payload = {};
       const raw = (document.getElementById("remotePayloadVal")?.value || "").trim();
@@ -910,14 +1300,25 @@
         payload = { command: raw };
       }
 
-      const { error } = await sb.from("commands").insert({
+      if (type === "lock" || type === "unlock") {
+        const locked = type === "lock";
+        const { error: pcErr } = await sb.from("pcs").update({
+          is_locked: locked,
+          lock_reason: locked ? "manual" : "unlocked",
+          lock_message: locked ? (payload.message || "Layar dikunci via remote control") : ""
+        }).in("id", targetIds);
+        if (pcErr) return showToast("Gagal memperbarui kunci PC: " + pcErr.message, true);
+      }
+
+      const rows = targetIds.map((pcId) => ({
         pc_id: pcId,
         command_type: type,
         payload,
         status: "pending"
-      });
+      }));
+      const { error } = await sb.from("commands").insert(rows);
       if (error) return showToast("Gagal mengirim perintah: " + error.message, true);
-      showToast(`Perintah ${type} dikirim ke ${pcId}`);
+      showToast(`Perintah ${type} dikirim ke ${targetIds.length} PC`);
       refreshAll();
     });
 
@@ -954,14 +1355,17 @@
     // Manage PC & Secret
     document.getElementById("addPcForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      syncFloorInput("newPcFloor", "newPcRoom", "newPcLocation");
       const id = document.getElementById("newPcId").value.trim();
       const label = document.getElementById("newPcLabel").value.trim();
-      const location = document.getElementById("newPcLocation").value.trim();
+      const location = document.getElementById("newPcLocation").value.trim() || "Lantai 1";
 
       const { error } = await sb.from("pcs").upsert({ id, label, location });
       if (error) return showToast("Gagal menambah PC: " + error.message, true);
       showToast(`PC ${id} tersimpan`);
       e.target.reset();
+      document.getElementById("newPcFloor").value = "Lantai 1";
+      document.getElementById("newPcLocation").value = "Lantai 1";
       refreshAll();
     });
 
@@ -969,6 +1373,7 @@
       if (!confirm(`Hapus PC ${pcId} dari daftar?`)) return;
       const { error } = await sb.from("pcs").delete().eq("id", pcId);
       if (error) return showToast("Gagal menghapus PC: " + error.message, true);
+      state.selectedIds.delete(pcId);
       showToast(`PC ${pcId} dihapus`);
       refreshAll();
     }
