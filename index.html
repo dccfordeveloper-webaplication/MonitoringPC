@@ -88,6 +88,23 @@
       border-color: var(--primary);
     }
 
+    /* Summary Bar */
+    .summary-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .summary-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .summary-pill strong { color: var(--text); }
+
     /* Grid & Cards */
     .grid-pcs {
       display: grid;
@@ -123,6 +140,7 @@
     .b-offline { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
     .b-locked { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
     .b-unlocked { background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); }
+    .b-auto { background: rgba(59,130,246,0.16); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35); }
 
     /* Forms & Buttons */
     .form-row {
@@ -186,6 +204,20 @@
       cursor: pointer;
     }
     .day-chip input { width: auto; }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-chip input { width: auto; }
 
     .toast {
       position: fixed;
@@ -252,11 +284,16 @@
     <!-- TAB 1: STATUS & KUNCI PC -->
     <section id="tab-pcs" class="tab-panel">
       <div class="card">
+        <div id="pcsSummary" class="summary-bar"></div>
         <div class="form-row" style="margin-bottom: 0;">
           <div class="field">
             <label for="bulkLockMsg">Pesan Layar Terkunci (Opsional)</label>
             <input id="bulkLockMsg" type="text" placeholder="Contoh: Waktu penggunaan telah habis / Istirahat siang" />
           </div>
+          <label class="toggle-chip">
+            <input id="onlyAutoNewToggle" type="checkbox" onchange="renderPcs()" />
+            Hanya Auto-Daftar
+          </label>
           <button onclick="setAllLock(true)" class="btn-danger">Kunci Semua PC</button>
           <button onclick="setAllLock(false)" class="btn-success">Buka Kunci Semua PC</button>
         </div>
@@ -483,6 +520,7 @@
     const SUPABASE_URL = "https://eixhclfdmechtcyatnwh.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpeGhjbGZkbWVjaHRjeWF0bndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzEyODksImV4cCI6MjExMjQ0NzI4OX0.kI1Lvtqj0p4I2JWxt1rjOnuNtPXxagP3SFhmC-oeL8A";
     const OFFLINE_THRESHOLD_SEC = 20;
+    const AUTO_NEW_WINDOW_MS = 10 * 60 * 1000;
 
     const DAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -510,6 +548,12 @@
       if (!pc.last_seen) return false;
       const diffSec = (Date.now() - new Date(pc.last_seen).getTime()) / 1000;
       return diffSec <= OFFLINE_THRESHOLD_SEC;
+    }
+
+    function isPcAutoNew(pc) {
+      const loc = String(pc.location || "").trim().toLowerCase();
+      const recent = pc.created_at && (Date.now() - new Date(pc.created_at).getTime()) < AUTO_NEW_WINDOW_MS;
+      return !loc || loc === "auto-usb" || Boolean(recent);
     }
 
     function fmtDate(iso) {
@@ -606,16 +650,39 @@
       }
     }
 
+    function renderPcsSummary() {
+      const total = state.pcs.length;
+      const online = state.pcs.filter(isPcOnline).length;
+      const locked = state.pcs.filter((p) => Boolean(p.is_locked)).length;
+      const autoNew = state.pcs.filter(isPcAutoNew).length;
+
+      document.getElementById("pcsSummary").innerHTML = `
+        <span class="summary-pill">Total PC: <strong>${total}</strong></span>
+        <span class="summary-pill">Online: <strong>${online}</strong></span>
+        <span class="summary-pill">Terkunci: <strong>${locked}</strong></span>
+        <span class="summary-pill">Auto-Daftar: <strong>${autoNew}</strong></span>
+      `;
+    }
+
     function renderPcs() {
+      renderPcsSummary();
       const grid = document.getElementById("pcsGrid");
-      if (!state.pcs.length) {
-        grid.innerHTML = `<div class="card"><p class="pc-meta">Belum ada PC terdaftar. Tambahkan di tab "Kelola PC &amp; Secret".</p></div>`;
+      const onlyAuto = document.getElementById("onlyAutoNewToggle")?.checked;
+      const list = onlyAuto ? state.pcs.filter(isPcAutoNew) : state.pcs;
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="card"><p class="pc-meta">${
+          onlyAuto
+            ? "Tidak ada PC yang cocok dengan filter Auto-Daftar."
+            : 'Belum ada PC terdaftar. Tambahkan di tab "Kelola PC &amp; Secret".'
+        }</p></div>`;
         return;
       }
 
-      grid.innerHTML = state.pcs.map((pc) => {
+      grid.innerHTML = list.map((pc) => {
         const online = isPcOnline(pc);
         const locked = Boolean(pc.is_locked);
+        const autoNew = isPcAutoNew(pc);
         return `
           <div class="card">
             <div class="card-header">
@@ -628,6 +695,7 @@
             <div class="badges">
               <span class="badge ${online ? "b-online" : "b-offline"}">${online ? "Online" : "Offline"}</span>
               <span class="badge ${locked ? "b-locked" : "b-unlocked"}">${locked ? "Terkunci" : "Terbuka"}</span>
+              ${autoNew ? `<span class="badge b-auto">Auto-Daftar</span>` : ""}
               <span class="badge" style="background: rgba(148,163,184,0.14); color: #cbd5e1;">${escapeHtml(pc.lock_reason || "unlocked")}</span>
             </div>
             <div class="pc-meta">Heartbeat: ${fmtDate(pc.last_seen)}</div>
