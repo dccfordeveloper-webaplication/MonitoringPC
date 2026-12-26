@@ -264,7 +264,7 @@
     }
     .toggle-chip input { width: auto; }
 
-    /* Modal Edit PC */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -339,8 +339,9 @@
         <h1>MonitorGedung — Kontrol &amp; Kunci Layar PC</h1>
         <span id="userEmailLabel">Memuat sesi...</span>
       </div>
-      <div style="display: flex; gap: 8px; align-items: center;">
+      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
         <button onclick="refreshAll()" class="btn-sm">Refresh Data</button>
+        <button onclick="openChangePasswordModal()" class="btn-sm">Ganti Password</button>
         <button onclick="logout()" class="btn-danger btn-sm">Keluar</button>
       </div>
     </div>
@@ -672,6 +673,32 @@
     </form>
   </div>
 
+  <!-- MODAL GANTI PASSWORD -->
+  <div id="changePasswordModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeChangePasswordModal()">
+    <form id="changePasswordForm" class="modal-card">
+      <div class="modal-header">
+        <h2>Ganti Password Akun</h2>
+        <button type="button" class="btn-sm" onclick="closeChangePasswordModal()">✕</button>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="newPasswordInput">Password Baru (min. 8 karakter)</label>
+          <input id="newPasswordInput" type="password" minlength="8" required placeholder="Masukkan password baru" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="confirmPasswordInput">Konfirmasi Password Baru</label>
+          <input id="confirmPasswordInput" type="password" minlength="8" required placeholder="Ulangi password baru" />
+        </div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px;">
+        <button type="button" onclick="closeChangePasswordModal()">Batal</button>
+        <button type="submit" class="btn-primary">Simpan Password</button>
+      </div>
+    </form>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -679,6 +706,7 @@
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpeGhjbGZkbWVjaHRjeWF0bndoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY4NzEyODksImV4cCI6MjExMjQ0NzI4OX0.kI1Lvtqj0p4I2JWxt1rjOnuNtPXxagP3SFhmC-oeL8A";
     const OFFLINE_THRESHOLD_SEC = 20;
     const AUTO_NEW_WINDOW_MS = 10 * 60 * 1000;
+    const PASSWORD_MAX_AGE_DAYS = 90;
 
     const DAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -778,6 +806,19 @@
         .replace(/"/g, "&quot;");
     }
 
+    function checkPasswordRotationReminder(userId) {
+      const key = `pw_updated_at_${userId}`;
+      const last = localStorage.getItem(key);
+      if (!last) {
+        localStorage.setItem(key, new Date().toISOString());
+        return;
+      }
+      const days = (Date.now() - new Date(last).getTime()) / (1000 * 60 * 60 * 24);
+      if (days >= PASSWORD_MAX_AGE_DAYS) {
+        showToast(`Sudah ${Math.floor(days)} hari sejak ganti password. Disarankan rotasi password.`, true);
+      }
+    }
+
     // Auth
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -799,6 +840,7 @@
         document.getElementById("authSection").classList.add("hidden");
         document.getElementById("appSection").classList.remove("hidden");
         document.getElementById("userEmailLabel").textContent = `Login sebagai: ${session.user.email}`;
+        checkPasswordRotationReminder(session.user.id);
         refreshAll();
         if (!state.pollTimer) {
           state.pollTimer = setInterval(refreshAll, 5000);
@@ -811,6 +853,34 @@
           state.pollTimer = null;
         }
       }
+    });
+
+    // Change Password Modal
+    function openChangePasswordModal() {
+      document.getElementById("newPasswordInput").value = "";
+      document.getElementById("confirmPasswordInput").value = "";
+      document.getElementById("changePasswordModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("newPasswordInput").focus(), 30);
+    }
+
+    function closeChangePasswordModal() {
+      document.getElementById("changePasswordModal").classList.add("hidden");
+    }
+
+    document.getElementById("changePasswordForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pw1 = document.getElementById("newPasswordInput").value;
+      const pw2 = document.getElementById("confirmPasswordInput").value;
+      if (pw1 !== pw2) return showToast("Konfirmasi password tidak sama", true);
+
+      const { data, error } = await sb.auth.updateUser({ password: pw1 });
+      if (error) return showToast("Gagal ganti password: " + error.message, true);
+
+      if (data?.user?.id) {
+        localStorage.setItem(`pw_updated_at_${data.user.id}`, new Date().toISOString());
+      }
+      closeChangePasswordModal();
+      showToast("Password akun berhasil diperbarui");
     });
 
     function switchTab(tabName) {
@@ -1042,8 +1112,9 @@
     });
 
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !document.getElementById("editPcModal").classList.contains("hidden")) {
-        closeEditPcModal();
+      if (e.key === "Escape") {
+        if (!document.getElementById("editPcModal").classList.contains("hidden")) closeEditPcModal();
+        if (!document.getElementById("changePasswordModal").classList.contains("hidden")) closeChangePasswordModal();
       }
     });
 
@@ -1081,15 +1152,32 @@
       }
     }
 
+    async function enqueueLockCommands(pcIds, locked, message) {
+      const rows = pcIds.map((pcId) => ({
+        pc_id: pcId,
+        command_type: locked ? "lock" : "unlock",
+        payload: locked ? { message: message || "Layar dikunci oleh admin gedung." } : {},
+        status: "pending"
+      }));
+      const { error } = await sb.from("commands").insert(rows);
+      if (error) throw error;
+    }
+
     async function setSingleLock(pcId, locked) {
       const msgInput = document.getElementById("bulkLockMsg").value.trim();
+      const message = locked ? (msgInput || "Layar dikunci oleh admin gedung.") : "";
       const { error } = await sb.from("pcs").update({
         is_locked: locked,
         lock_reason: locked ? "manual" : "unlocked",
-        lock_message: locked ? (msgInput || "Layar dikunci oleh admin gedung.") : ""
+        lock_message: message
       }).eq("id", pcId);
 
       if (error) return showToast("Gagal mengubah status kunci: " + error.message, true);
+      try {
+        await enqueueLockCommands([pcId], locked, message);
+      } catch (cmdErr) {
+        return showToast("Status tersimpan, tapi gagal antre perintah: " + cmdErr.message, true);
+      }
       showToast(locked ? `PC ${pcId} dikunci` : `PC ${pcId} dibuka`);
       refreshAll();
     }
@@ -1097,13 +1185,19 @@
     async function setAllLock(locked) {
       if (!state.pcs.length) return;
       const msgInput = document.getElementById("bulkLockMsg").value.trim();
+      const message = locked ? (msgInput || "Layar dikunci oleh admin gedung.") : "";
       const { error } = await sb.from("pcs").update({
         is_locked: locked,
         lock_reason: locked ? "manual" : "unlocked",
-        lock_message: locked ? (msgInput || "Layar dikunci oleh admin gedung.") : ""
+        lock_message: message
       }).neq("id", "");
 
       if (error) return showToast("Gagal mengubah status massal: " + error.message, true);
+      try {
+        await enqueueLockCommands(state.pcs.map((p) => p.id), locked, message);
+      } catch (cmdErr) {
+        return showToast("Status tersimpan, tapi gagal antre perintah: " + cmdErr.message, true);
+      }
       showToast(locked ? "Semua PC dikunci" : "Semua PC dibuka");
       refreshAll();
     }
@@ -1115,13 +1209,19 @@
       if (commandType === "lock" || commandType === "unlock") {
         const locked = commandType === "lock";
         const msgInput = document.getElementById("bulkLockMsg").value.trim();
+        const message = locked ? (payload.message || msgInput || "Layar dikunci oleh admin gedung.") : "";
         const { error } = await sb.from("pcs").update({
           is_locked: locked,
           lock_reason: locked ? "manual" : "unlocked",
-          lock_message: locked ? (payload.message || msgInput || "Layar dikunci oleh admin gedung.") : ""
+          lock_message: message
         }).in("id", ids);
 
         if (error) return showToast("Gagal memperbarui kunci PC terpilih: " + error.message, true);
+        try {
+          await enqueueLockCommands(ids, locked, message);
+        } catch (cmdErr) {
+          return showToast("Status tersimpan, tapi gagal antre perintah: " + cmdErr.message, true);
+        }
         showToast(locked ? `${ids.length} PC terpilih dikunci` : `${ids.length} PC terpilih dibuka`);
         return refreshAll();
       }
@@ -1302,10 +1402,11 @@
 
       if (type === "lock" || type === "unlock") {
         const locked = type === "lock";
+        const message = locked ? (payload.message || "Layar dikunci via remote control") : "";
         const { error: pcErr } = await sb.from("pcs").update({
           is_locked: locked,
           lock_reason: locked ? "manual" : "unlocked",
-          lock_message: locked ? (payload.message || "Layar dikunci via remote control") : ""
+          lock_message: message
         }).in("id", targetIds);
         if (pcErr) return showToast("Gagal memperbarui kunci PC: " + pcErr.message, true);
       }
