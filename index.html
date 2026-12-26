@@ -3,33 +3,71 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MonitorGedung — Kontrol & Kunci Layar PC</title>
+  <title>MonitorGedung — Smart TV Command Center</title>
+  <!-- Favicon SVG Data URI + Fallback PNG -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23090d16'/%3E%3Crect x='10' y='14' width='44' height='30' rx='6' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Cpath d='M22 50h20M32 44v6' stroke='url(%23g)' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M18 30h6l4-7 6 13 4-6h8' fill='none' stroke='%2334d399' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="alternate icon" type="image/png" href="./favicon.png" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #0b1120;
-      --panel: #111827;
-      --panel-2: #1e293b;
-      --border: #334155;
+      --bg-base: #060911;
+      --bg-radial: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.14), transparent 40%),
+                   radial-gradient(circle at 85% 15%, rgba(16, 185, 129, 0.12), transparent 42%),
+                   radial-gradient(circle at 50% 95%, rgba(99, 102, 241, 0.10), transparent 45%);
+      --glass: rgba(15, 23, 42, 0.72);
+      --glass-strong: rgba(15, 23, 42, 0.92);
+      --glass-tile: rgba(20, 29, 47, 0.78);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-focus: rgba(56, 189, 248, 0.75);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
-      --success: #10b981;
+      --primary: #38bdf8;
+      --primary-deep: #0284c7;
+      --online: #10b981;
+      --online-glow: rgba(16, 185, 129, 0.34);
+      --offline: #ef4444;
+      --locked: #f59e0b;
       --danger: #ef4444;
-      --warning: #f59e0b;
+      --tv-ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background-color: var(--bg-base);
+      background-image: var(--bg-radial);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    .container { max-width: 1280px; margin: 0 auto; padding: 20px; }
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 22px 26px 40px;
+    }
+
+    /* Logo Brand */
+    .app-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(16, 185, 129, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.22);
+      flex-shrink: 0;
+    }
+    .logo-badge svg { width: 26px; height: 26px; }
 
     /* Auth Box */
     .auth-wrap {
@@ -37,73 +75,142 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 20px;
     }
     .auth-card {
       width: 100%;
-      max-width: 400px;
-      background: var(--panel);
+      max-width: 420px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 24px;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
-    .auth-card h1 { font-size: 1.25rem; margin-bottom: 6px; }
-    .auth-card p { color: var(--muted); font-size: 0.875rem; margin-bottom: 18px; }
+    .auth-card h1 { font-size: 1.3rem; letter-spacing: -0.01em; }
+    .auth-card p { color: var(--muted); font-size: 0.875rem; margin: 8px 0 20px; }
 
-    /* Topbar & Tabs */
+    /* Smart TV Topbar */
     .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      background: var(--panel);
+      gap: 14px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 18px;
-      margin-bottom: 16px;
+      border-radius: 18px;
+      padding: 14px 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
-    .brand h1 { font-size: 1.15rem; }
-    .brand span { font-size: 0.8rem; color: var(--muted); }
+    .brand-text h1 {
+      font-size: 1.18rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      background: linear-gradient(90deg, #f8fafc, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-text span { font-size: 0.8rem; color: var(--muted); }
 
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tv-clock {
+      padding: 6px 13px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #bae6fd;
+    }
+
+    /* Smart TV Pill Navigation */
     .tabs {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 16px;
+      gap: 10px;
+      margin-bottom: 18px;
+      padding: 6px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: fit-content;
+      max-width: 100%;
     }
     .tab-btn {
-      background: var(--panel);
+      background: transparent;
       color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 8px 14px;
-      border-radius: 8px;
+      border: 1px solid transparent;
+      padding: 9px 16px;
+      border-radius: 12px;
       cursor: pointer;
       font-weight: 600;
       font-size: 0.875rem;
+      transition: transform 0.22s var(--tv-ease), background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .tab-btn:hover, .tab-btn:focus-visible {
+      color: #fff;
+      background: rgba(56, 189, 248, 0.14);
+      transform: translateY(-1px);
+      outline: none;
     }
     .tab-btn.active {
-      background: var(--primary);
+      background: linear-gradient(135deg, #0284c7, #2563eb);
       color: #fff;
-      border-color: var(--primary);
+      border-color: rgba(125, 211, 252, 0.45);
+      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.42);
+      transform: scale(1.02);
     }
 
-    /* Summary Bar */
+    /* Summary Strip */
     .summary-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
+      gap: 10px;
+      margin-bottom: 14px;
     }
     .summary-pill {
-      background: var(--panel-2);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.85);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 0.78rem;
+      padding: 6px 14px;
+      font-size: 0.8rem;
       color: var(--muted);
+      transition: transform 0.2s var(--tv-ease);
     }
-    .summary-pill strong { color: var(--text); }
+    .summary-pill:hover { transform: translateY(-1px); }
+    .summary-pill strong { color: var(--text); font-size: 0.88rem; }
+    .summary-pill.pill-online {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+      color: #a7f3d0;
+    }
+    .summary-pill.pill-online strong { color: #34d399; }
+
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulseGreen 2.2s infinite;
+    }
+    @keyframes pulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
 
     .selection-bar {
       display: flex;
@@ -111,34 +218,90 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      margin-top: 12px;
-      padding-top: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
       border-top: 1px solid var(--border);
     }
     .selection-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
       align-items: center;
     }
 
-    /* Grid & Cards */
+    /* Smart TV Cards & Grid */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
     .grid-pcs {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
-      gap: 14px;
-      margin-top: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
     }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+
+    .pc-tile {
+      position: relative;
+      background: var(--glass-tile);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 18px;
       padding: 16px;
+      transition: transform 0.26s var(--tv-ease), border-color 0.26s ease, box-shadow 0.26s ease, background 0.26s ease;
+      outline: none;
     }
-    .card.selected {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.45);
+
+    /* Status: ONLINE (Menyala Hijau Jelas) */
+    .pc-tile.is-online {
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.18) 0%, rgba(15, 23, 42, 0.88) 65%);
+      border-color: rgba(16, 185, 129, 0.62);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(167, 243, 208, 0.22);
     }
+    .pc-tile.is-online::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 18px; right: 18px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #34d399, transparent);
+    }
+
+    /* Status: OFFLINE (Redup Terkontrol) */
+    .pc-tile.is-offline {
+      opacity: 0.78;
+      background: rgba(15, 23, 42, 0.62);
+      border-color: rgba(148, 163, 184, 0.14);
+    }
+    .pc-tile.is-offline:hover,
+    .pc-tile.is-offline:focus-within {
+      opacity: 0.96;
+    }
+
+    /* Interaksi Focus/Hover ala Smart TV */
+    .pc-tile:hover,
+    .pc-tile:focus-visible,
+    .pc-tile:focus-within {
+      transform: translateY(-4px) scale(1.015);
+      border-color: var(--border-focus);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(56, 189, 248, 0.35);
+      z-index: 2;
+    }
+    .pc-tile.is-online:hover,
+    .pc-tile.is-online:focus-visible,
+    .pc-tile.is-online:focus-within {
+      border-color: #34d399;
+      box-shadow: 0 16px 38px rgba(16, 185, 129, 0.32), 0 0 0 2px rgba(52, 211, 153, 0.48);
+    }
+
+    .pc-tile.selected {
+      box-shadow: 0 0 0 2px #38bdf8, 0 12px 30px rgba(56, 189, 248, 0.25);
+    }
+
     .card-header {
       display: flex;
       justify-content: space-between;
@@ -149,12 +312,12 @@
     .card-title-wrap {
       display: flex;
       align-items: flex-start;
-      gap: 8px;
+      gap: 9px;
       min-width: 0;
     }
     .pc-check {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       margin-top: 3px;
       accent-color: var(--primary);
       cursor: pointer;
@@ -165,85 +328,208 @@
       gap: 6px;
       flex-shrink: 0;
     }
-    .pc-title { font-weight: 700; font-size: 1rem; word-break: break-word; }
-    .pc-meta { font-size: 0.8rem; color: var(--muted); }
+    .pc-title { font-weight: 700; font-size: 1.02rem; word-break: break-word; }
+    .pc-meta { font-size: 0.79rem; color: var(--muted); }
 
-    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
     .badge {
-      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.71rem;
       font-weight: 700;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
-    .b-online { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
-    .b-offline { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.35); }
-    .b-locked { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
-    .b-unlocked { background: rgba(59,130,246,0.16); color: #60a5fa; border: 1px solid rgba(59,130,246,0.35); }
-    .b-auto { background: rgba(59,130,246,0.16); color: #93c5fd; border: 1px solid rgba(59,130,246,0.35); }
+    .b-online {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
+    }
+    .b-offline {
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+    .b-locked {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    .b-unlocked {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .b-auto {
+      background: rgba(129, 140, 248, 0.16);
+      color: #c7d2fe;
+      border: 1px solid rgba(129, 140, 248, 0.35);
+    }
 
-    /* Forms & Buttons */
+    /* Forms, Smart Search Picker & Buttons */
     .form-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
       margin-bottom: 12px;
       align-items: flex-end;
     }
-    .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 160px; }
-    label { font-size: 0.78rem; color: var(--muted); }
+    .field { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 175px; }
+    label { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
+
     input, select {
-      background: var(--panel-2);
+      background: rgba(15, 23, 42, 0.88);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 10px;
+      border-radius: 11px;
+      padding: 9px 12px;
       font-size: 0.875rem;
       width: 100%;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    input:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
     }
+    input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Smart Search Picker (Tanpa Scroll Dropdown Panjang) */
+    .pc-picker {
+      position: relative;
+      width: 100%;
+    }
+    .pc-picker-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pc-picker-input-wrap input {
+      padding-right: 34px;
+    }
+    .pc-picker-clear {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 2px 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .pc-picker-clear:hover { color: #fff; transform: none; box-shadow: none; }
+    .pc-picker-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      max-height: 250px;
+      overflow-y: auto;
+      background: rgba(10, 15, 28, 0.98);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 6px;
+      z-index: 60;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.68);
+    }
+    .pc-picker-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.83rem;
+      transition: background 0.16s ease, transform 0.16s ease;
+    }
+    .pc-picker-item:hover, .pc-picker-item.active {
+      background: rgba(56, 189, 248, 0.18);
+      transform: translateX(2px);
+    }
+    .pc-picker-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+    .pc-picker-status {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
     button {
-      background: var(--panel-2);
+      background: rgba(30, 41, 59, 0.9);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
+      border-radius: 11px;
+      padding: 9px 14px;
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.2s var(--tv-ease), box-shadow 0.2s ease, filter 0.2s ease;
     }
-    button:hover { filter: brightness(1.08); }
-    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    .btn-success { background: var(--success); border-color: var(--success); color: #052e16; }
-    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-    .btn-warning { background: var(--warning); border-color: var(--warning); color: #1c1917; }
-    .btn-sm { padding: 5px 9px; font-size: 0.75rem; }
+    button:hover, button:focus-visible {
+      transform: translateY(-1px) scale(1.02);
+      filter: brightness(1.1);
+      outline: none;
+    }
+    button:active { transform: scale(0.98); }
 
-    .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: rgba(125, 211, 252, 0.4);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
+    }
+    .btn-success {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: rgba(110, 231, 183, 0.45);
+      color: #022c22;
+      font-weight: 700;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      border-color: rgba(252, 165, 165, 0.35);
+      color: #fff;
+    }
+    .btn-warning {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      border-color: rgba(253, 230, 138, 0.4);
+      color: #1c1917;
+      font-weight: 700;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 9px; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
 
     /* Tables */
-    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    .table-wrap { overflow-x: auto; margin-top: 14px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td {
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
+      padding: 11px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
       text-align: left;
-      vertical-align: top;
+      vertical-align: middle;
     }
-    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    tbody tr { transition: background 0.18s ease; }
+    tbody tr:hover { background: rgba(56, 189, 248, 0.07); }
 
     .days-group { display: flex; flex-wrap: wrap; gap: 8px; }
     .day-chip {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      background: var(--panel-2);
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.88);
       border: 1px solid var(--border);
-      padding: 4px 8px;
-      border-radius: 6px;
+      padding: 6px 10px;
+      border-radius: 9px;
       font-size: 0.78rem;
       cursor: pointer;
     }
@@ -252,11 +538,11 @@
     .toggle-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: var(--panel-2);
+      gap: 7px;
+      background: rgba(15, 23, 42, 0.88);
       border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 8px;
+      padding: 9px 13px;
+      border-radius: 11px;
       font-size: 0.82rem;
       cursor: pointer;
       user-select: none;
@@ -268,20 +554,23 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(8px);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 950;
+      animation: fadeIn 0.2s ease;
     }
     .modal-card {
       width: 100%;
       max-width: 460px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px;
+      background: var(--glass-strong);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
     }
     .modal-header {
       display: flex;
@@ -293,17 +582,24 @@
 
     .toast {
       position: fixed;
-      bottom: 18px;
-      right: 18px;
-      background: var(--panel-2);
+      bottom: 22px;
+      right: 22px;
+      background: rgba(10, 15, 28, 0.96);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--primary);
       color: var(--text);
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 0.84rem;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
       z-index: 999;
       display: none;
+      animation: slideUp 0.22s var(--tv-ease);
     }
+
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
     .hidden { display: none !important; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; }
   </style>
@@ -313,11 +609,23 @@
   <!-- LAYAR LOGIN -->
   <div id="authSection" class="auth-wrap">
     <form id="loginForm" class="auth-card">
-      <h1>MonitorGedung Admin</h1>
-      <p>Masuk dengan akun Supabase Auth untuk mengontrol layar PC di gedung.</p>
+      <div class="app-logo" style="margin-bottom: 8px;">
+        <div class="logo-badge" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="12" width="48" height="32" rx="7" stroke="#38bdf8" stroke-width="4.5"/>
+            <path d="M22 52h20M32 44v8" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M17 29h6l4-8 6 14 4-6h10" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>MonitorGedung</h1>
+          <span class="pc-meta">Smart Lab &amp; PC Command Center</span>
+        </div>
+      </div>
+      <p>Masuk dengan akun Supabase Auth untuk mengontrol seluruh PC di gedung.</p>
       <div class="form-row">
         <div class="field">
-          <label for="emailInput">Email</label>
+          <label for="emailInput">Email Staf / Admin</label>
           <input id="emailInput" type="email" required placeholder="admin@gedung.local" />
         </div>
       </div>
@@ -327,7 +635,7 @@
           <input id="passwordInput" type="password" required placeholder="••••••••" />
         </div>
       </div>
-      <button type="submit" class="btn-primary" style="width: 100%; padding: 10px;">Masuk</button>
+      <button type="submit" class="btn-primary" style="width: 100%; padding: 11px;">Masuk ke Command Center</button>
       <div id="authError" style="color: #f87171; font-size: 0.8rem; margin-top: 10px;"></div>
     </form>
   </div>
@@ -335,18 +643,28 @@
   <!-- LAYAR DASHBOARD UTAMA -->
   <div id="appSection" class="container hidden">
     <div class="topbar">
-      <div class="brand">
-        <h1>MonitorGedung — Kontrol &amp; Kunci Layar PC</h1>
-        <span id="userEmailLabel">Memuat sesi...</span>
+      <div class="app-logo">
+        <div class="logo-badge" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="12" width="48" height="32" rx="7" stroke="#38bdf8" stroke-width="4.5"/>
+            <path d="M22 52h20M32 44v8" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M17 29h6l4-8 6 14 4-6h10" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>MonitorGedung — Smart Command Center</h1>
+          <span id="userEmailLabel">Memuat sesi...</span>
+        </div>
       </div>
-      <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+      <div class="topbar-right">
+        <div id="tvClock" class="tv-clock">--:--:--</div>
         <button onclick="refreshAll()" class="btn-sm">Refresh Data</button>
         <button onclick="openChangePasswordModal()" class="btn-sm">Ganti Password</button>
         <button onclick="logout()" class="btn-danger btn-sm">Keluar</button>
       </div>
     </div>
 
-    <div class="tabs">
+    <div class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="pcs" onclick="switchTab('pcs')">Status &amp; Kunci PC</button>
       <button class="tab-btn" data-tab="timers" onclick="switchTab('timers')">Timer &amp; Jadwal</button>
       <button class="tab-btn" data-tab="remote" onclick="switchTab('remote')">Remote Control</button>
@@ -360,6 +678,10 @@
         <div id="pcsSummary" class="summary-bar"></div>
         <div class="form-row" style="margin-bottom: 0;">
           <div class="field" style="max-width: 220px;">
+            <label for="pcQuickSearchInput">Cari Cepat PC / Hostname</label>
+            <input id="pcQuickSearchInput" type="search" placeholder="Ketik nama PC..." oninput="renderPcs()" />
+          </div>
+          <div class="field" style="max-width: 210px;">
             <label for="locationFilterSelect">Filter Lokasi / Lantai</label>
             <select id="locationFilterSelect" onchange="renderPcs()">
               <option value="">Semua Lokasi</option>
@@ -384,7 +706,7 @@
 
         <div class="selection-bar">
           <div class="selection-actions">
-            <span id="selectedCountLabel" class="pc-meta">0 PC dipilih</span>
+            <span id="selectedCountLabel" class="pc-meta">0 PC dipilih • Gunakan tombol arah keyboard untuk navigasi kartu</span>
             <button type="button" class="btn-sm" onclick="selectVisiblePcs(true)">Pilih Tampilan</button>
             <button type="button" class="btn-sm" onclick="selectVisiblePcs(false)">Bersihkan Pilihan</button>
           </div>
@@ -402,21 +724,21 @@
     <!-- TAB 2: TIMER & JADWAL -->
     <section id="tab-timers" class="tab-panel hidden">
       <div class="card" style="margin-bottom: 16px;">
-        <h2 style="font-size: 1rem; margin-bottom: 10px;">Buat Timer Hitung Mundur</h2>
+        <h2 style="font-size: 1rem; margin-bottom: 12px;">Buat Timer Hitung Mundur</h2>
         <form id="timerForm" class="form-row">
-          <div class="field">
-            <label>Target PC</label>
-            <select id="timerPcSelect"></select>
+          <div class="field" style="min-width: 240px;">
+            <label>Cari &amp; Pilih Target PC</label>
+            <div id="timerPickerContainer"></div>
           </div>
           <div class="field">
             <label>Judul / Keterangan</label>
             <input id="timerTitle" type="text" placeholder="Misal: Kunci 30 menit" required />
           </div>
-          <div class="field" style="max-width: 150px;">
+          <div class="field" style="max-width: 145px;">
             <label>Durasi (Menit)</label>
             <input id="timerMinutes" type="number" min="1" max="1440" value="15" required />
           </div>
-          <div class="field" style="max-width: 160px;">
+          <div class="field" style="max-width: 170px;">
             <label>Aksi Saat Habis</label>
             <select id="timerAction">
               <option value="lock">Kunci Layar (Lock)</option>
@@ -432,7 +754,7 @@
               <tr>
                 <th>Judul</th>
                 <th>Target</th>
-                <th>Berakhir (UTC/Lokal)</th>
+                <th>Berakhir (Lokal)</th>
                 <th>Aksi</th>
                 <th>Status</th>
                 <th>Kontrol</th>
@@ -444,26 +766,26 @@
       </div>
 
       <div class="card">
-        <h2 style="font-size: 1rem; margin-bottom: 10px;">Buat Jadwal Otomatis Harian/Mingguan</h2>
+        <h2 style="font-size: 1rem; margin-bottom: 12px;">Buat Jadwal Otomatis Harian/Mingguan</h2>
         <form id="scheduleForm">
           <div class="form-row">
-            <div class="field">
-              <label>Target PC</label>
-              <select id="schedPcSelect"></select>
+            <div class="field" style="min-width: 240px;">
+              <label>Cari &amp; Pilih Target PC</label>
+              <div id="schedPickerContainer"></div>
             </div>
             <div class="field">
               <label>Nama Jadwal</label>
               <input id="schedName" type="text" placeholder="Misal: Istirahat Siang" required />
             </div>
-            <div class="field" style="max-width: 140px;">
+            <div class="field" style="max-width: 135px;">
               <label>Jam Mulai</label>
               <input id="schedStart" type="time" value="12:00" required />
             </div>
-            <div class="field" style="max-width: 140px;">
+            <div class="field" style="max-width: 135px;">
               <label>Jam Selesai</label>
               <input id="schedEnd" type="time" value="13:00" required />
             </div>
-            <div class="field" style="max-width: 160px;">
+            <div class="field" style="max-width: 170px;">
               <label>Aksi Saat Mulai</label>
               <select id="schedAction">
                 <option value="lock">Kunci Layar (Lock)</option>
@@ -508,20 +830,20 @@
       </div>
     </section>
 
-    <!-- TAB 3: REMOTE CONTROL RINGAN (TANPA LIVE VIEW) -->
+    <!-- TAB 3: REMOTE CONTROL CEPAT -->
     <section id="tab-remote" class="tab-panel hidden">
       <div class="card">
         <h2 style="font-size: 1rem; margin-bottom: 6px;">Kirim Perintah Remote Control</h2>
-        <p class="pc-meta" style="margin-bottom: 12px;">
-          Bisa menargetkan 1 PC, semua PC yang dicentang di tab Status &amp; Kunci PC, atau semua PC.
+        <p class="pc-meta" style="margin-bottom: 14px;">
+          Ketik nama PC atau lantai untuk mencari cepat tanpa menggulir daftar panjang, atau pilih target massal.
         </p>
 
         <form id="remoteForm" class="form-row">
-          <div class="field">
-            <label>PC Tujuan</label>
-            <select id="remotePcSelect" required></select>
+          <div class="field" style="min-width: 260px;">
+            <label>Cari &amp; Pilih PC Tujuan</label>
+            <div id="remotePickerContainer"></div>
           </div>
-          <div class="field">
+          <div class="field" style="max-width: 210px;">
             <label>Jenis Perintah</label>
             <select id="remoteType" onchange="renderRemotePayloadInput()">
               <option value="lock">Lock Layar</option>
@@ -557,7 +879,7 @@
     <!-- TAB 4: KELOLA PC & SECRET -->
     <section id="tab-manage" class="tab-panel hidden">
       <div class="card" style="margin-bottom: 16px;">
-        <h2 style="font-size: 1rem; margin-bottom: 10px;">Tambah PC Klien Baru</h2>
+        <h2 style="font-size: 1rem; margin-bottom: 12px;">Tambah PC Klien Baru</h2>
         <form id="addPcForm" class="form-row">
           <div class="field">
             <label>PC ID (Harus Sama Persis dengan Hostname Windows)</label>
@@ -588,7 +910,7 @@
       </div>
 
       <div class="card">
-        <h2 style="font-size: 1rem; margin-bottom: 10px;">Pengaturan Secret &amp; Interval Agen</h2>
+        <h2 style="font-size: 1rem; margin-bottom: 12px;">Pengaturan Secret &amp; Interval Agen</h2>
         <form id="settingsForm" class="form-row">
           <div class="field" style="flex: 2;">
             <label>Client Secret (Harus Sama dengan Agen PC Klien)</label>
@@ -606,7 +928,7 @@
     <!-- TAB 5: LOG AKTIVITAS -->
     <section id="tab-logs" class="tab-panel hidden">
       <div class="card">
-        <h2 style="font-size: 1rem; margin-bottom: 10px;">Log Aktivitas Terbaru</h2>
+        <h2 style="font-size: 1rem; margin-bottom: 12px;">Log Aktivitas Terbaru</h2>
         <div class="table-wrap">
           <table>
             <thead>
@@ -722,10 +1044,20 @@
       pollTimer: null
     };
 
+    /* Smart TV Live Clock */
+    function updateTvClock() {
+      const el = document.getElementById("tvClock");
+      if (!el) return;
+      const now = new Date();
+      el.textContent = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) + " WIB";
+    }
+    setInterval(updateTvClock, 1000);
+    updateTvClock();
+
     function showToast(msg, isError = false) {
       const el = document.getElementById("toast");
       el.textContent = msg;
-      el.style.borderColor = isError ? "#ef4444" : "#3b82f6";
+      el.style.borderColor = isError ? "#ef4444" : "#38bdf8";
       el.style.display = "block";
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => { el.style.display = "none"; }, 3000);
@@ -806,6 +1138,174 @@
         .replace(/"/g, "&quot;");
     }
 
+    /* =====================================================================
+       KOMPONEN SMART SEARCH PC PICKER (Remote Control, Timer, & Jadwal)
+       ===================================================================== */
+    const pickers = {};
+
+    function createSmartPcPicker(containerId, config) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+
+      const pickerState = {
+        id: containerId,
+        value: config.defaultValue ?? "",
+        allowSelected: Boolean(config.allowSelected),
+        allValue: config.allValue ?? "",
+        allLabel: config.allLabel ?? "Semua PC",
+        placeholder: config.placeholder ?? "Ketik nama PC / lantai..."
+      };
+      pickers[containerId] = pickerState;
+
+      container.innerHTML = `
+        <div class="pc-picker" data-picker="${containerId}">
+          <div class="pc-picker-input-wrap">
+            <input type="text" id="${containerId}_input" autocomplete="off" placeholder="${escapeHtml(pickerState.placeholder)}" />
+            <button type="button" class="pc-picker-clear" title="Reset pilihan" onclick="resetSmartPicker('${containerId}')">✕</button>
+          </div>
+          <div id="${containerId}_menu" class="pc-picker-menu hidden"></div>
+        </div>
+      `;
+
+      const input = document.getElementById(`${containerId}_input`);
+      const menu = document.getElementById(`${containerId}_menu`);
+
+      input.addEventListener("focus", () => {
+        input.select();
+        renderSmartPickerMenu(containerId, "");
+        menu.classList.remove("hidden");
+      });
+
+      input.addEventListener("input", () => {
+        renderSmartPickerMenu(containerId, input.value);
+        menu.classList.remove("hidden");
+      });
+
+      syncSmartPickerDisplay(containerId);
+    }
+
+    function getSmartPickerItems(containerId, queryText) {
+      const cfg = pickers[containerId];
+      const q = String(queryText || "").trim().toLowerCase();
+      const items = [];
+
+      if (cfg.allowSelected && state.selectedIds.size > 0) {
+        const lbl = `PC Terpilih (${state.selectedIds.size} PC)`;
+        if (!q || lbl.toLowerCase().includes(q) || "terpilih".includes(q)) {
+          items.push({ value: "__SELECTED__", label: lbl, sub: "Berdasarkan centang di Status & Kunci PC", online: true });
+        }
+      }
+
+      const allLbl = `${cfg.allLabel} (${state.pcs.length} PC)`;
+      if (!q || allLbl.toLowerCase().includes(q) || "semua".includes(q)) {
+        items.push({ value: cfg.allValue, label: allLbl, sub: "Targetkan seluruh PC terdaftar", online: null });
+      }
+
+      for (const pc of state.pcs) {
+        const title = `${pc.label || pc.id}`;
+        const sub = `${pc.id}${pc.location ? " • " + pc.location : ""}`;
+        const hay = `${title} ${sub}`.toLowerCase();
+        if (!q || hay.includes(q)) {
+          items.push({
+            value: pc.id,
+            label: title,
+            sub,
+            online: isPcOnline(pc)
+          });
+        }
+      }
+      return items;
+    }
+
+    function renderSmartPickerMenu(containerId, queryText) {
+      const cfg = pickers[containerId];
+      const menu = document.getElementById(`${containerId}_menu`);
+      if (!cfg || !menu) return;
+
+      const items = getSmartPickerItems(containerId, queryText);
+      if (!items.length) {
+        menu.innerHTML = `<div class="pc-picker-item" style="cursor: default;"><span class="pc-picker-sub">Tidak ada PC yang cocok.</span></div>`;
+        return;
+      }
+
+      menu.innerHTML = items.map((item) => {
+        const active = item.value === cfg.value ? "active" : "";
+        const dotColor = item.online === true ? "#10b981" : item.online === false ? "#64748b" : "#38bdf8";
+        return `
+          <div class="pc-picker-item ${active}" onmousedown="selectSmartPickerItem('${containerId}', '${escapeHtml(item.value)}')">
+            <div>
+              <div style="font-weight: 600;">${escapeHtml(item.label)}</div>
+              <div class="pc-picker-sub">${escapeHtml(item.sub)}</div>
+            </div>
+            <span class="pc-picker-status" style="background: ${dotColor}; box-shadow: ${item.online ? "0 0 8px #10b981" : "none"};"></span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectSmartPickerItem(containerId, val) {
+      const cfg = pickers[containerId];
+      if (!cfg) return;
+      cfg.value = val;
+      syncSmartPickerDisplay(containerId);
+      document.getElementById(`${containerId}_menu`)?.classList.add("hidden");
+    }
+
+    function resetSmartPicker(containerId) {
+      const cfg = pickers[containerId];
+      if (!cfg) return;
+      cfg.value = cfg.allowSelected && state.selectedIds.size > 0 ? "__SELECTED__" : cfg.allValue;
+      syncSmartPickerDisplay(containerId);
+      const input = document.getElementById(`${containerId}_input`);
+      if (input) {
+        input.focus();
+        renderSmartPickerMenu(containerId, "");
+      }
+    }
+
+    function syncSmartPickerDisplay(containerId) {
+      const cfg = pickers[containerId];
+      const input = document.getElementById(`${containerId}_input`);
+      if (!cfg || !input) return;
+
+      if (cfg.value === "__SELECTED__") {
+        if (state.selectedIds.size > 0) {
+          input.value = `PC Terpilih (${state.selectedIds.size} PC)`;
+          return;
+        }
+        cfg.value = cfg.allValue;
+      }
+
+      if (cfg.value === cfg.allValue) {
+        input.value = `${cfg.allLabel} (${state.pcs.length} PC)`;
+        return;
+      }
+
+      const pc = state.pcs.find((p) => p.id === cfg.value);
+      if (pc) {
+        input.value = `${pc.label || pc.id} (${pc.id})`;
+      } else {
+        cfg.value = cfg.allValue;
+        input.value = `${cfg.allLabel} (${state.pcs.length} PC)`;
+      }
+    }
+
+    function getSmartPickerValue(containerId) {
+      return pickers[containerId]?.value ?? "";
+    }
+
+    document.addEventListener("click", (e) => {
+      Object.keys(pickers).forEach((id) => {
+        const wrap = document.querySelector(`[data-picker="${id}"]`);
+        const menu = document.getElementById(`${id}_menu`);
+        if (wrap && menu && !wrap.contains(e.target)) {
+          menu.classList.add("hidden");
+          syncSmartPickerDisplay(id);
+        }
+      });
+    });
+
+    /* Password Rotation Reminder */
     function checkPasswordRotationReminder(userId) {
       const key = `pw_updated_at_${userId}`;
       const last = localStorage.getItem(key);
@@ -961,12 +1461,17 @@
     function getFilteredPcs() {
       const onlyAuto = document.getElementById("onlyAutoNewToggle")?.checked;
       const locFilter = String(document.getElementById("locationFilterSelect")?.value || "").trim().toLowerCase();
+      const query = String(document.getElementById("pcQuickSearchInput")?.value || "").trim().toLowerCase();
 
       return state.pcs.filter((pc) => {
         if (onlyAuto && !isPcAutoNew(pc)) return false;
         if (locFilter) {
           const pcLoc = String(pc.location || "").trim().toLowerCase();
           if (!pcLoc.includes(locFilter)) return false;
+        }
+        if (query) {
+          const hay = `${pc.label || ""} ${pc.id || ""} ${pc.location || ""}`.toLowerCase();
+          if (!hay.includes(query)) return false;
         }
         return true;
       });
@@ -981,6 +1486,7 @@
       if (checked) state.selectedIds.add(pcId);
       else state.selectedIds.delete(pcId);
       renderPcs();
+      renderPcSelects();
     }
 
     function selectVisiblePcs(select) {
@@ -990,17 +1496,20 @@
         else state.selectedIds.delete(pc.id);
       }
       renderPcs();
+      renderPcSelects();
     }
 
     function renderPcsSummary() {
       const total = state.pcs.length;
       const online = state.pcs.filter(isPcOnline).length;
+      const offline = total - online;
       const locked = state.pcs.filter((p) => Boolean(p.is_locked)).length;
       const autoNew = state.pcs.filter(isPcAutoNew).length;
 
       document.getElementById("pcsSummary").innerHTML = `
         <span class="summary-pill">Total PC: <strong>${total}</strong></span>
-        <span class="summary-pill">Online: <strong>${online}</strong></span>
+        <span class="summary-pill pill-online"><span class="dot-pulse"></span>Online: <strong>${online}</strong></span>
+        <span class="summary-pill">Offline: <strong>${offline}</strong></span>
         <span class="summary-pill">Terkunci: <strong>${locked}</strong></span>
         <span class="summary-pill">Auto-Daftar: <strong>${autoNew}</strong></span>
       `;
@@ -1013,7 +1522,7 @@
       const list = getFilteredPcs();
 
       if (!list.length) {
-        grid.innerHTML = `<div class="card"><p class="pc-meta">Tidak ada PC yang cocok dengan filter saat ini.</p></div>`;
+        grid.innerHTML = `<div class="card"><p class="pc-meta">Tidak ada PC yang cocok dengan pencarian atau filter saat ini.</p></div>`;
         return;
       }
 
@@ -1023,7 +1532,7 @@
         const autoNew = isPcAutoNew(pc);
         const checked = state.selectedIds.has(pc.id);
         return `
-          <div class="card ${checked ? "selected" : ""}">
+          <div class="pc-tile ${online ? "is-online" : "is-offline"} ${checked ? "selected" : ""}" tabindex="0">
             <div class="card-header">
               <div class="card-title-wrap">
                 <input
@@ -1044,7 +1553,7 @@
               </div>
             </div>
             <div class="badges">
-              <span class="badge ${online ? "b-online" : "b-offline"}">${online ? "Online" : "Offline"}</span>
+              <span class="badge ${online ? "b-online" : "b-offline"}">${online ? "● Online" : "Offline"}</span>
               <span class="badge ${locked ? "b-locked" : "b-unlocked"}">${locked ? "Terkunci" : "Terbuka"}</span>
               ${autoNew ? `<span class="badge b-auto">Auto-Daftar</span>` : ""}
               <span class="badge" style="background: rgba(148,163,184,0.14); color: #cbd5e1;">${escapeHtml(pc.lock_reason || "unlocked")}</span>
@@ -1060,6 +1569,35 @@
         `;
       }).join("");
     }
+
+    /* Smart TV D-Pad / Arrow Key Navigation pada Grid Kartu */
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (!document.getElementById("editPcModal").classList.contains("hidden")) closeEditPcModal();
+        if (!document.getElementById("changePasswordModal").classList.contains("hidden")) closeChangePasswordModal();
+        return;
+      }
+
+      const active = document.activeElement;
+      if (!active || !active.classList.contains("pc-tile")) return;
+      const tiles = Array.from(document.querySelectorAll("#pcsGrid .pc-tile"));
+      const idx = tiles.indexOf(active);
+      if (idx === -1) return;
+
+      if (e.key === "ArrowRight" && tiles[idx + 1]) {
+        e.preventDefault();
+        tiles[idx + 1].focus();
+      } else if (e.key === "ArrowLeft" && tiles[idx - 1]) {
+        e.preventDefault();
+        tiles[idx - 1].focus();
+      } else if (e.key === " " || e.key === "Enter") {
+        if (e.target === active) {
+          e.preventDefault();
+          const cb = active.querySelector(".pc-check");
+          if (cb) cb.click();
+        }
+      }
+    });
 
     // Modal Edit Nama & Lokasi PC
     function openEditPcModal(pcId) {
@@ -1111,45 +1649,40 @@
       refreshAll();
     });
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") {
-        if (!document.getElementById("editPcModal").classList.contains("hidden")) closeEditPcModal();
-        if (!document.getElementById("changePasswordModal").classList.contains("hidden")) closeChangePasswordModal();
-      }
+    /* Inisialisasi 3 Smart Search Picker */
+    createSmartPcPicker("timerPickerContainer", {
+      defaultValue: "",
+      allValue: "",
+      allLabel: "Semua PC",
+      allowSelected: false,
+      placeholder: "Ketik nama PC atau Semua PC..."
+    });
+
+    createSmartPcPicker("schedPickerContainer", {
+      defaultValue: "",
+      allValue: "",
+      allLabel: "Semua PC",
+      allowSelected: false,
+      placeholder: "Ketik nama PC atau Semua PC..."
+    });
+
+    createSmartPcPicker("remotePickerContainer", {
+      defaultValue: "__ALL__",
+      allValue: "__ALL__",
+      allLabel: "Semua PC",
+      allowSelected: true,
+      placeholder: "Cari PC tujuan (ketik nama/lantai)..."
     });
 
     function renderPcSelects() {
-      const optionsAll = `<option value="">Semua PC</option>` + state.pcs.map(
-        (p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.location ? p.location + " - " : "")}${escapeHtml(p.label || p.id)} (${escapeHtml(p.id)})</option>`
-      ).join("");
-
-      const selectedOpt = state.selectedIds.size
-        ? `<option value="__SELECTED__">PC Terpilih (${state.selectedIds.size} PC)</option>`
-        : "";
-
-      const optionsRemote =
-        selectedOpt +
-        `<option value="__ALL__">Semua PC (${state.pcs.length} PC)</option>` +
-        state.pcs.map(
-          (p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.location ? p.location + " - " : "")}${escapeHtml(p.label || p.id)} (${escapeHtml(p.id)})</option>`
-        ).join("");
-
-      const tSel = document.getElementById("timerPcSelect");
-      const sSel = document.getElementById("schedPcSelect");
-      const rSel = document.getElementById("remotePcSelect");
-      const prevT = tSel.value, prevS = sSel.value, prevR = rSel.value;
-
-      tSel.innerHTML = optionsAll;
-      sSel.innerHTML = optionsAll;
-      rSel.innerHTML = optionsRemote || `<option value="">Tidak ada PC</option>`;
-
-      if (prevT) tSel.value = prevT;
-      if (prevS) sSel.value = prevS;
-      if (prevR && Array.from(rSel.options).some((o) => o.value === prevR)) {
-        rSel.value = prevR;
-      } else if (selectedOpt) {
-        rSel.value = "__SELECTED__";
+      if (state.selectedIds.size > 0 && pickers.remotePickerContainer?.value === "__ALL__") {
+        pickers.remotePickerContainer.value = "__SELECTED__";
       }
+      ["timerPickerContainer", "schedPickerContainer", "remotePickerContainer"].forEach((id) => {
+        if (document.activeElement?.id !== `${id}_input`) {
+          syncSmartPickerDisplay(id);
+        }
+      });
     }
 
     async function enqueueLockCommands(pcIds, locked, message) {
@@ -1241,7 +1774,7 @@
     // Timers
     document.getElementById("timerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const pcId = document.getElementById("timerPcSelect").value || null;
+      const pcId = getSmartPickerValue("timerPickerContainer") || null;
       const title = document.getElementById("timerTitle").value.trim();
       const minutes = parseInt(document.getElementById("timerMinutes").value, 10);
       const action = document.getElementById("timerAction").value;
@@ -1257,7 +1790,7 @@
       });
       if (error) return showToast("Gagal membuat timer: " + error.message, true);
       showToast("Timer aktif");
-      e.target.reset();
+      document.getElementById("timerTitle").value = "";
       document.getElementById("timerMinutes").value = 15;
       refreshAll();
     });
@@ -1291,7 +1824,7 @@
     // Schedules
     document.getElementById("scheduleForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const pcId = document.getElementById("schedPcSelect").value || null;
+      const pcId = getSmartPickerValue("schedPickerContainer") || null;
       const name = document.getElementById("schedName").value.trim();
       const start = document.getElementById("schedStart").value;
       const end = document.getElementById("schedEnd").value;
@@ -1312,7 +1845,7 @@
       });
       if (error) return showToast("Gagal menyimpan jadwal: " + error.message, true);
       showToast("Jadwal tersimpan");
-      e.target.reset();
+      document.getElementById("schedName").value = "";
       refreshAll();
     });
 
@@ -1372,7 +1905,7 @@
 
     document.getElementById("remoteForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const target = document.getElementById("remotePcSelect").value;
+      const target = getSmartPickerValue("remotePickerContainer");
       const type = document.getElementById("remoteType").value;
       if (!target) return showToast("Pilih PC tujuan terlebih dahulu", true);
 
