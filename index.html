@@ -197,6 +197,13 @@
       color: #a7f3d0;
     }
     .summary-pill.pill-online strong { color: #34d399; }
+    .summary-pill.pill-violation {
+      border-color: #ef4444;
+      background: rgba(220, 38, 38, 0.22);
+      color: #fef08a;
+      animation: violationBadgePulse 1.1s infinite ease-in-out;
+    }
+    .summary-pill.pill-violation strong { color: #fde047; }
 
     .dot-pulse {
       width: 8px;
@@ -210,6 +217,22 @@
       0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
       70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
       100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    @keyframes violationTilePulse {
+      0%, 100% {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.48), 0 0 24px rgba(220, 38, 38, 0.38);
+      }
+      50% {
+        border-color: #facc15;
+        box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.72), 0 0 34px rgba(239, 68, 68, 0.65);
+      }
+    }
+
+    @keyframes violationBadgePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
     }
 
     .selection-bar {
@@ -282,6 +305,21 @@
       opacity: 0.96;
     }
 
+    /* Status: PELANGGARAN (Animasi Peringatan Berdenyut) */
+    .pc-tile.has-violation {
+      opacity: 1 !important;
+      animation: violationTilePulse 1.15s infinite ease-in-out;
+      background: linear-gradient(155deg, rgba(185, 28, 28, 0.36) 0%, rgba(15, 23, 42, 0.94) 72%);
+    }
+    .pc-tile.has-violation::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 18px; right: 18px;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444, #facc15, #ef4444);
+    }
+
     /* Interaksi Focus/Hover ala Smart TV */
     .pc-tile:hover,
     .pc-tile:focus-visible,
@@ -296,6 +334,12 @@
     .pc-tile.is-online:focus-within {
       border-color: #34d399;
       box-shadow: 0 16px 38px rgba(16, 185, 129, 0.32), 0 0 0 2px rgba(52, 211, 153, 0.48);
+    }
+    .pc-tile.has-violation:hover,
+    .pc-tile.has-violation:focus-visible,
+    .pc-tile.has-violation:focus-within {
+      animation: violationTilePulse 0.8s infinite ease-in-out;
+      z-index: 3;
     }
 
     .pc-tile.selected {
@@ -368,6 +412,12 @@
       background: rgba(129, 140, 248, 0.16);
       color: #c7d2fe;
       border: 1px solid rgba(129, 140, 248, 0.35);
+    }
+    .b-violation {
+      background: #dc2626;
+      color: #fef08a;
+      border: 1px solid #fde047;
+      animation: violationBadgePulse 1s infinite ease-in-out;
     }
 
     /* Forms, Smart Search Picker & Buttons */
@@ -502,6 +552,12 @@
       background: linear-gradient(135deg, #d97706, #f59e0b);
       border-color: rgba(253, 230, 138, 0.4);
       color: #1c1917;
+      font-weight: 700;
+    }
+    .btn-shutdown {
+      background: linear-gradient(135deg, #7f1d1d, #991b1b);
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fef2f2;
       font-weight: 700;
     }
     .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 9px; }
@@ -697,6 +753,10 @@
             <input id="bulkLockMsg" type="text" placeholder="Contoh: Waktu penggunaan telah habis / Istirahat siang" />
           </div>
           <label class="toggle-chip">
+            <input id="onlyViolationToggle" type="checkbox" onchange="renderPcs()" />
+            Hanya Pelanggaran
+          </label>
+          <label class="toggle-chip">
             <input id="onlyAutoNewToggle" type="checkbox" onchange="renderPcs()" />
             Hanya Auto-Daftar
           </label>
@@ -712,9 +772,9 @@
           </div>
           <div class="selection-actions">
             <button type="button" class="btn-danger btn-sm" onclick="sendBulkCommand('lock')">Kunci Terpilih</button>
-            <button type="button" class="btn-success btn-sm" onclick="sendBulkCommand('unlock')">Buka Terpilih</button>
+            <button type="button" class="btn-success btn-sm" onclick="sendBulkCommand('unlock')">Reset &amp; Buka Terpilih</button>
             <button type="button" class="btn-warning btn-sm" onclick="sendBulkCommand('restart')">Restart Terpilih</button>
-            <button type="button" class="btn-danger btn-sm" onclick="sendBulkCommand('shutdown')">Shutdown Terpilih</button>
+            <button type="button" class="btn-shutdown btn-sm" onclick="sendBulkCommand('shutdown')">Shutdown Terpilih</button>
           </div>
         </div>
       </div>
@@ -847,7 +907,7 @@
             <label>Jenis Perintah</label>
             <select id="remoteType" onchange="renderRemotePayloadInput()">
               <option value="lock">Lock Layar</option>
-              <option value="unlock">Unlock Layar</option>
+              <option value="unlock">Unlock &amp; Reset Pelanggaran</option>
               <option value="restart">Restart PC</option>
               <option value="shutdown">Shutdown PC</option>
               <option value="hotkey">Kirim Hotkey</option>
@@ -857,6 +917,13 @@
           <div id="remotePayloadBox" class="field" style="flex: 2;"></div>
           <button type="submit" class="btn-primary">Kirim Perintah</button>
         </form>
+
+        <div class="actions" style="margin-top: 4px; margin-bottom: 8px;">
+          <button type="button" class="btn-warning btn-sm" onclick="quickRemoteAction('lock')">Lock Cepat</button>
+          <button type="button" class="btn-success btn-sm" onclick="quickRemoteAction('unlock')">Unlock &amp; Reset Cepat</button>
+          <button type="button" class="btn-primary btn-sm" onclick="quickRemoteAction('restart')">Restart Cepat</button>
+          <button type="button" class="btn-shutdown btn-sm" onclick="quickRemoteAction('shutdown')">Shutdown Cepat</button>
+        </div>
 
         <div class="table-wrap">
           <table>
@@ -1075,6 +1142,10 @@
       return !loc || loc === "auto-usb" || Boolean(recent);
     }
 
+    function hasPcViolation(pc) {
+      return Boolean(pc.has_violation);
+    }
+
     function getLocationRank(location) {
       const loc = String(location || "").trim().toLowerCase();
       if (!loc) return 90;
@@ -1087,6 +1158,10 @@
     }
 
     function comparePcsByLocation(a, b) {
+      const vA = hasPcViolation(a) ? 0 : 1;
+      const vB = hasPcViolation(b) ? 0 : 1;
+      if (vA !== vB) return vA - vB;
+
       const rankA = getLocationRank(a.location);
       const rankB = getLocationRank(b.location);
       if (rankA !== rankB) return rankA - rankB;
@@ -1203,7 +1278,7 @@
 
       for (const pc of state.pcs) {
         const title = `${pc.label || pc.id}`;
-        const sub = `${pc.id}${pc.location ? " • " + pc.location : ""}`;
+        const sub = `${pc.id}${pc.location ? " • " + pc.location : ""}${hasPcViolation(pc) ? " • ⚠️ PELANGGARAN" : ""}`;
         const hay = `${title} ${sub}`.toLowerCase();
         if (!q || hay.includes(q)) {
           items.push({
@@ -1459,18 +1534,20 @@
     }
 
     function getFilteredPcs() {
+      const onlyViolation = document.getElementById("onlyViolationToggle")?.checked;
       const onlyAuto = document.getElementById("onlyAutoNewToggle")?.checked;
       const locFilter = String(document.getElementById("locationFilterSelect")?.value || "").trim().toLowerCase();
       const query = String(document.getElementById("pcQuickSearchInput")?.value || "").trim().toLowerCase();
 
       return state.pcs.filter((pc) => {
+        if (onlyViolation && !hasPcViolation(pc)) return false;
         if (onlyAuto && !isPcAutoNew(pc)) return false;
         if (locFilter) {
           const pcLoc = String(pc.location || "").trim().toLowerCase();
           if (!pcLoc.includes(locFilter)) return false;
         }
         if (query) {
-          const hay = `${pc.label || ""} ${pc.id || ""} ${pc.location || ""}`.toLowerCase();
+          const hay = `${pc.label || ""} ${pc.id || ""} ${pc.location || ""} ${pc.violation_reason || ""}`.toLowerCase();
           if (!hay.includes(query)) return false;
         }
         return true;
@@ -1479,7 +1556,7 @@
 
     function renderSelectionLabel() {
       const count = state.selectedIds.size;
-      document.getElementById("selectedCountLabel").textContent = `${count} PC dipilih`;
+      document.getElementById("selectedCountLabel").textContent = `${count} PC dipilih • Gunakan tombol arah keyboard untuk navigasi kartu`;
     }
 
     function togglePcSelection(pcId, checked) {
@@ -1504,6 +1581,7 @@
       const online = state.pcs.filter(isPcOnline).length;
       const offline = total - online;
       const locked = state.pcs.filter((p) => Boolean(p.is_locked)).length;
+      const violations = state.pcs.filter(hasPcViolation).length;
       const autoNew = state.pcs.filter(isPcAutoNew).length;
 
       document.getElementById("pcsSummary").innerHTML = `
@@ -1511,6 +1589,7 @@
         <span class="summary-pill pill-online"><span class="dot-pulse"></span>Online: <strong>${online}</strong></span>
         <span class="summary-pill">Offline: <strong>${offline}</strong></span>
         <span class="summary-pill">Terkunci: <strong>${locked}</strong></span>
+        ${violations > 0 ? `<span class="summary-pill pill-violation">⚠️ Pelanggaran: <strong>${violations}</strong></span>` : `<span class="summary-pill">Pelanggaran: <strong>0</strong></span>`}
         <span class="summary-pill">Auto-Daftar: <strong>${autoNew}</strong></span>
       `;
     }
@@ -1529,10 +1608,17 @@
       grid.innerHTML = list.map((pc) => {
         const online = isPcOnline(pc);
         const locked = Boolean(pc.is_locked);
+        const violation = hasPcViolation(pc);
         const autoNew = isPcAutoNew(pc);
         const checked = state.selectedIds.has(pc.id);
+
+        const lockActionBtn = violation
+          ? `<button class="btn-warning btn-sm" onclick="resetViolationAndUnlock('${escapeHtml(pc.id)}')">🔓 Reset &amp; Buka</button>`
+          : `<button class="btn-danger btn-sm" onclick="setSingleLock('${escapeHtml(pc.id)}', true)">Kunci</button>
+             <button class="btn-success btn-sm" onclick="setSingleLock('${escapeHtml(pc.id)}', false)">Buka Kunci</button>`;
+
         return `
-          <div class="pc-tile ${online ? "is-online" : "is-offline"} ${checked ? "selected" : ""}" tabindex="0">
+          <div class="pc-tile ${online ? "is-online" : "is-offline"} ${violation ? "has-violation" : ""} ${checked ? "selected" : ""}" tabindex="0">
             <div class="card-header">
               <div class="card-title-wrap">
                 <input
@@ -1555,15 +1641,17 @@
             <div class="badges">
               <span class="badge ${online ? "b-online" : "b-offline"}">${online ? "● Online" : "Offline"}</span>
               <span class="badge ${locked ? "b-locked" : "b-unlocked"}">${locked ? "Terkunci" : "Terbuka"}</span>
+              ${violation ? `<span class="badge b-violation">⚠️ ${escapeHtml(pc.violation_reason || "Pelanggaran")}</span>` : ""}
               ${autoNew ? `<span class="badge b-auto">Auto-Daftar</span>` : ""}
               <span class="badge" style="background: rgba(148,163,184,0.14); color: #cbd5e1;">${escapeHtml(pc.lock_reason || "unlocked")}</span>
             </div>
             <div class="pc-meta">Heartbeat: ${fmtDate(pc.last_seen)}</div>
+            ${violation && pc.violation_at ? `<div class="pc-meta" style="color:#fde047;margin-top:3px;">Pelanggaran: ${fmtDate(pc.violation_at)}</div>` : ""}
             ${pc.lock_message ? `<div class="pc-meta" style="margin-top:4px;">Pesan: "${escapeHtml(pc.lock_message)}"</div>` : ""}
             <div class="actions">
-              <button class="btn-danger btn-sm" onclick="setSingleLock('${escapeHtml(pc.id)}', true)">Kunci</button>
-              <button class="btn-success btn-sm" onclick="setSingleLock('${escapeHtml(pc.id)}', false)">Buka Kunci</button>
+              ${lockActionBtn}
               <button class="btn-warning btn-sm" onclick="sendQuickCommand('${escapeHtml(pc.id)}', 'restart')">Restart</button>
+              <button class="btn-shutdown btn-sm" onclick="sendQuickCommand('${escapeHtml(pc.id)}', 'shutdown')">Shutdown</button>
             </div>
           </div>
         `;
@@ -1689,21 +1777,41 @@
       const rows = pcIds.map((pcId) => ({
         pc_id: pcId,
         command_type: locked ? "lock" : "unlock",
-        payload: locked ? { message: message || "Layar dikunci oleh admin gedung." } : {},
+        payload: locked ? { message: message || "Layar dikunci oleh admin gedung." } : { reason: "unlocked" },
         status: "pending"
       }));
       const { error } = await sb.from("commands").insert(rows);
       if (error) throw error;
     }
 
+    async function resetViolationAndUnlock(pcId) {
+      const { error } = await sb.from("pcs").update({
+        is_locked: false,
+        has_violation: false,
+        violation_reason: null,
+        violation_at: null,
+        lock_reason: "unlocked",
+        lock_message: ""
+      }).eq("id", pcId);
+
+      if (error) return showToast("Gagal mereset pelanggaran: " + error.message, true);
+      try {
+        await enqueueLockCommands([pcId], false, "");
+      } catch (cmdErr) {
+        return showToast("Status direset, tapi gagal antre unlock: " + cmdErr.message, true);
+      }
+      showToast(`Pelanggaran ${pcId} direset & layar dibuka`);
+      refreshAll();
+    }
+
     async function setSingleLock(pcId, locked) {
       const msgInput = document.getElementById("bulkLockMsg").value.trim();
       const message = locked ? (msgInput || "Layar dikunci oleh admin gedung.") : "";
-      const { error } = await sb.from("pcs").update({
-        is_locked: locked,
-        lock_reason: locked ? "manual" : "unlocked",
-        lock_message: message
-      }).eq("id", pcId);
+      const updatePayload = locked
+        ? { is_locked: true, lock_reason: "manual", lock_message: message }
+        : { is_locked: false, has_violation: false, violation_reason: null, violation_at: null, lock_reason: "unlocked", lock_message: "" };
+
+      const { error } = await sb.from("pcs").update(updatePayload).eq("id", pcId);
 
       if (error) return showToast("Gagal mengubah status kunci: " + error.message, true);
       try {
@@ -1719,11 +1827,11 @@
       if (!state.pcs.length) return;
       const msgInput = document.getElementById("bulkLockMsg").value.trim();
       const message = locked ? (msgInput || "Layar dikunci oleh admin gedung.") : "";
-      const { error } = await sb.from("pcs").update({
-        is_locked: locked,
-        lock_reason: locked ? "manual" : "unlocked",
-        lock_message: message
-      }).neq("id", "");
+      const updatePayload = locked
+        ? { is_locked: true, lock_reason: "manual", lock_message: message }
+        : { is_locked: false, has_violation: false, violation_reason: null, violation_at: null, lock_reason: "unlocked", lock_message: "" };
+
+      const { error } = await sb.from("pcs").update(updatePayload).neq("id", "");
 
       if (error) return showToast("Gagal mengubah status massal: " + error.message, true);
       try {
@@ -1739,15 +1847,19 @@
       const ids = Array.from(state.selectedIds);
       if (!ids.length) return showToast("Centang minimal satu PC terlebih dahulu", true);
 
+      if (commandType === "shutdown") {
+        if (!confirm(`Matikan (Shutdown) ${ids.length} PC terpilih sekarang?`)) return;
+      }
+
       if (commandType === "lock" || commandType === "unlock") {
         const locked = commandType === "lock";
         const msgInput = document.getElementById("bulkLockMsg").value.trim();
         const message = locked ? (payload.message || msgInput || "Layar dikunci oleh admin gedung.") : "";
-        const { error } = await sb.from("pcs").update({
-          is_locked: locked,
-          lock_reason: locked ? "manual" : "unlocked",
-          lock_message: message
-        }).in("id", ids);
+        const updatePayload = locked
+          ? { is_locked: true, lock_reason: "manual", lock_message: message }
+          : { is_locked: false, has_violation: false, violation_reason: null, violation_at: null, lock_reason: "unlocked", lock_message: "" };
+
+        const { error } = await sb.from("pcs").update(updatePayload).in("id", ids);
 
         if (error) return showToast("Gagal memperbarui kunci PC terpilih: " + error.message, true);
         try {
@@ -1755,7 +1867,7 @@
         } catch (cmdErr) {
           return showToast("Status tersimpan, tapi gagal antre perintah: " + cmdErr.message, true);
         }
-        showToast(locked ? `${ids.length} PC terpilih dikunci` : `${ids.length} PC terpilih dibuka`);
+        showToast(locked ? `${ids.length} PC terpilih dikunci` : `${ids.length} PC terpilih direset & dibuka`);
         return refreshAll();
       }
 
@@ -1903,22 +2015,47 @@
     }
     renderRemotePayloadInput();
 
+    function resolveRemoteTargets() {
+      const target = getSmartPickerValue("remotePickerContainer");
+      if (!target) return [];
+      if (target === "__SELECTED__") return Array.from(state.selectedIds);
+      if (target === "__ALL__") return state.pcs.map((p) => p.id);
+      return [target];
+    }
+
+    async function dispatchRemoteCommand(targetIds, type, payload = {}) {
+      if (!targetIds.length) return showToast("Pilih PC tujuan terlebih dahulu", true);
+      if (type === "shutdown") {
+        if (!confirm(`Matikan (Shutdown) ${targetIds.length} PC target sekarang?`)) return;
+      }
+
+      if (type === "lock" || type === "unlock") {
+        const locked = type === "lock";
+        const message = locked ? (payload.message || "Layar dikunci via remote control") : "";
+        const updatePayload = locked
+          ? { is_locked: true, lock_reason: "manual", lock_message: message }
+          : { is_locked: false, has_violation: false, violation_reason: null, violation_at: null, lock_reason: "unlocked", lock_message: "" };
+
+        const { error: pcErr } = await sb.from("pcs").update(updatePayload).in("id", targetIds);
+        if (pcErr) return showToast("Gagal memperbarui kunci PC: " + pcErr.message, true);
+      }
+
+      const rows = targetIds.map((pcId) => ({
+        pc_id: pcId,
+        command_type: type,
+        payload,
+        status: "pending"
+      }));
+      const { error } = await sb.from("commands").insert(rows);
+      if (error) return showToast("Gagal mengirim perintah: " + error.message, true);
+      showToast(`Perintah ${type} dikirim ke ${targetIds.length} PC`);
+      refreshAll();
+    }
+
     document.getElementById("remoteForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const target = getSmartPickerValue("remotePickerContainer");
       const type = document.getElementById("remoteType").value;
-      if (!target) return showToast("Pilih PC tujuan terlebih dahulu", true);
-
-      let targetIds = [];
-      if (target === "__SELECTED__") {
-        targetIds = Array.from(state.selectedIds);
-        if (!targetIds.length) return showToast("Tidak ada PC yang dicentang", true);
-      } else if (target === "__ALL__") {
-        targetIds = state.pcs.map((p) => p.id);
-        if (!targetIds.length) return showToast("Belum ada PC terdaftar", true);
-      } else {
-        targetIds = [target];
-      }
+      const targetIds = resolveRemoteTargets();
 
       let payload = {};
       const raw = (document.getElementById("remotePayloadVal")?.value || "").trim();
@@ -1933,39 +2070,16 @@
         payload = { command: raw };
       }
 
-      if (type === "lock" || type === "unlock") {
-        const locked = type === "lock";
-        const message = locked ? (payload.message || "Layar dikunci via remote control") : "";
-        const { error: pcErr } = await sb.from("pcs").update({
-          is_locked: locked,
-          lock_reason: locked ? "manual" : "unlocked",
-          lock_message: message
-        }).in("id", targetIds);
-        if (pcErr) return showToast("Gagal memperbarui kunci PC: " + pcErr.message, true);
-      }
-
-      const rows = targetIds.map((pcId) => ({
-        pc_id: pcId,
-        command_type: type,
-        payload,
-        status: "pending"
-      }));
-      const { error } = await sb.from("commands").insert(rows);
-      if (error) return showToast("Gagal mengirim perintah: " + error.message, true);
-      showToast(`Perintah ${type} dikirim ke ${targetIds.length} PC`);
-      refreshAll();
+      await dispatchRemoteCommand(targetIds, type, payload);
     });
 
+    async function quickRemoteAction(type) {
+      const targetIds = resolveRemoteTargets();
+      await dispatchRemoteCommand(targetIds, type, {});
+    }
+
     async function sendQuickCommand(pcId, commandType) {
-      const { error } = await sb.from("commands").insert({
-        pc_id: pcId,
-        command_type: commandType,
-        payload: {},
-        status: "pending"
-      });
-      if (error) return showToast(error.message, true);
-      showToast(`Perintah ${commandType} dikirim ke ${pcId}`);
-      refreshAll();
+      await dispatchRemoteCommand([pcId], commandType, {});
     }
 
     function renderCommands() {
