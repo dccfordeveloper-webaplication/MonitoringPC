@@ -803,6 +803,7 @@
             <select id="timerAction">
               <option value="lock">Kunci Layar (Lock)</option>
               <option value="unlock">Buka Layar (Unlock)</option>
+              <option value="shutdown">Shutdown PC</option>
             </select>
           </div>
           <button type="submit" class="btn-primary">Aktifkan Timer</button>
@@ -850,6 +851,7 @@
               <select id="schedAction">
                 <option value="lock">Kunci Layar (Lock)</option>
                 <option value="unlock">Buka Layar (Unlock)</option>
+                <option value="shutdown">Shutdown PC</option>
               </select>
             </div>
           </div>
@@ -1924,7 +1926,7 @@
           <td>${escapeHtml(t.title || "-")}</td>
           <td class="mono">${escapeHtml(t.pc_id || "SEMUA PC")}</td>
           <td>${fmtDate(t.ends_at)}</td>
-          <td><span class="badge ${t.action_on_expire === "lock" ? "b-locked" : "b-unlocked"}">${escapeHtml(t.action_on_expire)}</span></td>
+          <td><span class="badge ${t.action_on_expire === "shutdown" ? "b-offline" : t.action_on_expire === "lock" ? "b-locked" : "b-unlocked"}">${escapeHtml(t.action_on_expire)}</span></td>
           <td>${t.is_active ? "Aktif" : "Nonaktif"}</td>
           <td>
             <button class="btn-sm" onclick="toggleTimer('${t.id}', ${!t.is_active})">${t.is_active ? "Matikan" : "Aktifkan"}</button>
@@ -1988,7 +1990,7 @@
             <td class="mono">${escapeHtml(s.pc_id || "SEMUA PC")}</td>
             <td>${escapeHtml(daysStr)}</td>
             <td class="mono">${escapeHtml(String(s.start_time).slice(0,5))} - ${escapeHtml(String(s.end_time).slice(0,5))}</td>
-            <td>${escapeHtml(s.action_on_start)}</td>
+            <td><span class="badge ${s.action_on_start === "shutdown" ? "b-offline" : s.action_on_start === "lock" ? "b-locked" : "b-unlocked"}">${escapeHtml(s.action_on_start)}</span></td>
             <td>${s.is_active ? "Aktif" : "Nonaktif"}</td>
             <td>
               <button class="btn-sm" onclick="toggleSchedule('${s.id}', ${!s.is_active})">${s.is_active ? "Matikan" : "Aktifkan"}</button>
