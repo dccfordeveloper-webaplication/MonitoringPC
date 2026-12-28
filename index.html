@@ -50,175 +50,95 @@
       padding: 22px 26px 40px;
     }
 
-    /* Logo Brand */
-    .app-logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .app-logo { display: inline-flex; align-items: center; gap: 12px; }
     .logo-badge {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+      width: 44px; height: 44px; border-radius: 13px;
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(16, 185, 129, 0.22));
       border: 1px solid rgba(56, 189, 248, 0.45);
-      display: grid;
-      place-items: center;
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.22);
-      flex-shrink: 0;
+      display: grid; place-items: center;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.22); flex-shrink: 0;
     }
     .logo-badge svg { width: 26px; height: 26px; }
 
-    /* Auth Box */
     .auth-wrap {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
     }
     .auth-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--glass-strong);
-      backdrop-filter: blur(18px);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 28px;
+      width: 100%; max-width: 420px;
+      background: var(--glass-strong); backdrop-filter: blur(18px);
+      border: 1px solid var(--border); border-radius: 20px; padding: 28px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
     .auth-card h1 { font-size: 1.3rem; letter-spacing: -0.01em; }
     .auth-card p { color: var(--muted); font-size: 0.875rem; margin: 8px 0 20px; }
 
-    /* Smart TV Topbar */
     .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14px;
-      background: var(--glass);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px 20px;
-      margin-bottom: 18px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+      background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--border);
+      border-radius: 18px; padding: 14px 20px; margin-bottom: 18px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
     .brand-text h1 {
-      font-size: 1.18rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      font-size: 1.18rem; font-weight: 700; letter-spacing: -0.01em;
       background: linear-gradient(90deg, #f8fafc, #7dd3fc);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
     .brand-text span { font-size: 0.8rem; color: var(--muted); }
 
-    .topbar-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .topbar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .tv-clock {
-      padding: 6px 13px;
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border);
-      font-variant-numeric: tabular-nums;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #bae6fd;
+      padding: 6px 13px; border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums; font-size: 0.85rem; font-weight: 600; color: #bae6fd;
     }
 
-    /* Smart TV Pill Navigation */
     .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 18px;
-      padding: 6px;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: fit-content;
-      max-width: 100%;
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; padding: 6px;
+      background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border); border-radius: 16px;
+      width: fit-content; max-width: 100%;
     }
     .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid transparent;
-      padding: 9px 16px;
-      border-radius: 12px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.875rem;
+      background: transparent; color: var(--muted); border: 1px solid transparent;
+      padding: 9px 16px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 0.875rem;
       transition: transform 0.22s var(--tv-ease), background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
     }
     .tab-btn:hover, .tab-btn:focus-visible {
-      color: #fff;
-      background: rgba(56, 189, 248, 0.14);
-      transform: translateY(-1px);
-      outline: none;
+      color: #fff; background: rgba(56, 189, 248, 0.14); transform: translateY(-1px); outline: none;
     }
     .tab-btn.active {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: #fff;
-      border-color: rgba(125, 211, 252, 0.45);
-      box-shadow: 0 6px 20px rgba(2, 132, 199, 0.42);
+      background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff;
+      border-color: rgba(125, 211, 252, 0.45); box-shadow: 0 6px 20px rgba(2, 132, 199, 0.42);
       transform: scale(1.02);
     }
 
-    /* Summary Strip */
-    .summary-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
+    .summary-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .summary-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.8rem;
-      color: var(--muted);
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 14px; font-size: 0.8rem; color: var(--muted);
       transition: transform 0.2s var(--tv-ease);
     }
     .summary-pill:hover { transform: translateY(-1px); }
     .summary-pill strong { color: var(--text); font-size: 0.88rem; }
     .summary-pill.pill-online {
-      border-color: rgba(16, 185, 129, 0.45);
-      background: rgba(16, 185, 129, 0.12);
-      color: #a7f3d0;
+      border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.12); color: #a7f3d0;
     }
     .summary-pill.pill-online strong { color: #34d399; }
     .summary-pill.pill-violation {
-      border-color: #ef4444;
-      background: rgba(220, 38, 38, 0.22);
-      color: #fef08a;
+      border-color: #ef4444; background: rgba(220, 38, 38, 0.22); color: #fef08a;
       animation: violationBadgePulse 1.1s infinite ease-in-out;
     }
     .summary-pill.pill-violation strong { color: #fde047; }
 
     .dot-pulse {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
-      animation: pulseGreen 2.2s infinite;
+      width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); animation: pulseGreen 2.2s infinite;
     }
     @keyframes pulseGreen {
       0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
       70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
       100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
     }
-
     @keyframes violationTilePulse {
       0%, 100% {
         border-color: #ef4444;
@@ -229,427 +149,187 @@
         box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.72), 0 0 34px rgba(239, 68, 68, 0.65);
       }
     }
-
     @keyframes violationBadgePulse {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.05); }
     }
 
     .selection-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
     }
-    .selection-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
+    .selection-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
-    /* Smart TV Cards & Grid */
     .card {
-      background: var(--glass);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
+      background: var(--glass); backdrop-filter: blur(14px);
+      border: 1px solid var(--border); border-radius: 18px; padding: 18px;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
     }
-
     .grid-pcs {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(305px, 1fr));
-      gap: 16px;
-      margin-top: 16px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 16px; margin-top: 16px;
     }
 
     .pc-tile {
-      position: relative;
-      background: var(--glass-tile);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 18px;
-      padding: 16px;
+      position: relative; background: var(--glass-tile);
+      border: 1px solid rgba(148, 163, 184, 0.16); border-radius: 18px; padding: 16px;
       transition: transform 0.26s var(--tv-ease), border-color 0.26s ease, box-shadow 0.26s ease, background 0.26s ease;
       outline: none;
     }
-
-    /* Status: ONLINE (Menyala Hijau Jelas) */
     .pc-tile.is-online {
       background: linear-gradient(155deg, rgba(16, 185, 129, 0.18) 0%, rgba(15, 23, 42, 0.88) 65%);
       border-color: rgba(16, 185, 129, 0.62);
       box-shadow: 0 0 24px rgba(16, 185, 129, 0.22), inset 0 1px 0 rgba(167, 243, 208, 0.22);
     }
     .pc-tile.is-online::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 18px; right: 18px;
-      height: 2px;
-      border-radius: 999px;
+      content: ""; position: absolute; top: 0; left: 18px; right: 18px; height: 2px; border-radius: 999px;
       background: linear-gradient(90deg, transparent, #34d399, transparent);
     }
-
-    /* Status: OFFLINE (Redup Terkontrol) */
     .pc-tile.is-offline {
-      opacity: 0.78;
-      background: rgba(15, 23, 42, 0.62);
-      border-color: rgba(148, 163, 184, 0.14);
+      opacity: 0.78; background: rgba(15, 23, 42, 0.62); border-color: rgba(148, 163, 184, 0.14);
     }
-    .pc-tile.is-offline:hover,
-    .pc-tile.is-offline:focus-within {
-      opacity: 0.96;
-    }
-
-    /* Status: PELANGGARAN (Animasi Peringatan Berdenyut) */
+    .pc-tile.is-offline:hover, .pc-tile.is-offline:focus-within { opacity: 0.96; }
     .pc-tile.has-violation {
-      opacity: 1 !important;
-      animation: violationTilePulse 1.15s infinite ease-in-out;
+      opacity: 1 !important; animation: violationTilePulse 1.15s infinite ease-in-out;
       background: linear-gradient(155deg, rgba(185, 28, 28, 0.36) 0%, rgba(15, 23, 42, 0.94) 72%);
     }
     .pc-tile.has-violation::before {
-      content: "";
-      position: absolute;
-      top: 0; left: 18px; right: 18px;
-      height: 3px;
-      border-radius: 999px;
+      content: ""; position: absolute; top: 0; left: 18px; right: 18px; height: 3px; border-radius: 999px;
       background: linear-gradient(90deg, #ef4444, #facc15, #ef4444);
     }
+    .pc-tile:hover, .pc-tile:focus-visible, .pc-tile:focus-within {
+      transform: translateY(-4px) scale(1.015); border-color: var(--border-focus);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(56, 189, 248, 0.35); z-index: 2;
+    }
+    .pc-tile.is-online:hover, .pc-tile.is-online:focus-visible, .pc-tile.is-online:focus-within {
+      border-color: #34d399; box-shadow: 0 16px 38px rgba(16, 185, 129, 0.32), 0 0 0 2px rgba(52, 211, 153, 0.48);
+    }
+    .pc-tile.has-violation:hover, .pc-tile.has-violation:focus-visible, .pc-tile.has-violation:focus-within {
+      animation: violationTilePulse 0.8s infinite ease-in-out; z-index: 3;
+    }
+    .pc-tile.selected { box-shadow: 0 0 0 2px #38bdf8, 0 12px 30px rgba(56, 189, 248, 0.25); }
 
-    /* Interaksi Focus/Hover ala Smart TV */
-    .pc-tile:hover,
-    .pc-tile:focus-visible,
-    .pc-tile:focus-within {
-      transform: translateY(-4px) scale(1.015);
-      border-color: var(--border-focus);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(56, 189, 248, 0.35);
-      z-index: 2;
-    }
-    .pc-tile.is-online:hover,
-    .pc-tile.is-online:focus-visible,
-    .pc-tile.is-online:focus-within {
-      border-color: #34d399;
-      box-shadow: 0 16px 38px rgba(16, 185, 129, 0.32), 0 0 0 2px rgba(52, 211, 153, 0.48);
-    }
-    .pc-tile.has-violation:hover,
-    .pc-tile.has-violation:focus-visible,
-    .pc-tile.has-violation:focus-within {
-      animation: violationTilePulse 0.8s infinite ease-in-out;
-      z-index: 3;
-    }
-
-    .pc-tile.selected {
-      box-shadow: 0 0 0 2px #38bdf8, 0 12px 30px rgba(56, 189, 248, 0.25);
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .card-title-wrap {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      min-width: 0;
-    }
-    .pc-check {
-      width: 18px;
-      height: 18px;
-      margin-top: 3px;
-      accent-color: var(--primary);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .card-header-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    .card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .card-title-wrap { display: flex; align-items: flex-start; gap: 9px; min-width: 0; }
+    .pc-check { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0; }
+    .card-header-actions { display: flex; gap: 6px; flex-shrink: 0; }
     .pc-title { font-weight: 700; font-size: 1.02rem; word-break: break-word; }
     .pc-meta { font-size: 0.79rem; color: var(--muted); }
 
     .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px; }
     .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.71rem;
-      font-weight: 700;
-      padding: 3px 9px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      display: inline-flex; align-items: center; gap: 5px; font-size: 0.71rem; font-weight: 700;
+      padding: 3px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em;
     }
     .b-online {
-      background: rgba(16, 185, 129, 0.22);
-      color: #6ee7b7;
-      border: 1px solid rgba(52, 211, 153, 0.55);
+      background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.55);
       box-shadow: 0 0 12px rgba(16, 185, 129, 0.25);
     }
-    .b-offline {
-      background: rgba(239, 68, 68, 0.14);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.3);
-    }
-    .b-locked {
-      background: rgba(245, 158, 11, 0.18);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.4);
-    }
-    .b-unlocked {
-      background: rgba(56, 189, 248, 0.15);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-    }
-    .b-auto {
-      background: rgba(129, 140, 248, 0.16);
-      color: #c7d2fe;
-      border: 1px solid rgba(129, 140, 248, 0.35);
-    }
+    .b-offline { background: rgba(239, 68, 68, 0.14); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .b-locked { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .b-unlocked { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+    .b-auto { background: rgba(129, 140, 248, 0.16); color: #c7d2fe; border: 1px solid rgba(129, 140, 248, 0.35); }
     .b-violation {
-      background: #dc2626;
-      color: #fef08a;
-      border: 1px solid #fde047;
+      background: #dc2626; color: #fef08a; border: 1px solid #fde047;
       animation: violationBadgePulse 1s infinite ease-in-out;
     }
 
-    /* Forms, Smart Search Picker & Buttons */
-    .form-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 12px;
-      align-items: flex-end;
-    }
+    .form-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; align-items: flex-end; }
     .field { display: flex; flex-direction: column; gap: 5px; flex: 1; min-width: 175px; }
     label { font-size: 0.78rem; color: var(--muted); font-weight: 500; }
 
     input, select {
-      background: rgba(15, 23, 42, 0.88);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 12px;
-      font-size: 0.875rem;
-      width: 100%;
+      background: rgba(15, 23, 42, 0.88); color: var(--text); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 12px; font-size: 0.875rem; width: 100%;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
-    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2); }
     input:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    /* Smart Search Picker (Tanpa Scroll Dropdown Panjang) */
-    .pc-picker {
-      position: relative;
-      width: 100%;
-    }
-    .pc-picker-input-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .pc-picker-input-wrap input {
-      padding-right: 34px;
-    }
+    .pc-picker { position: relative; width: 100%; }
+    .pc-picker-input-wrap { position: relative; display: flex; align-items: center; }
+    .pc-picker-input-wrap input { padding-right: 34px; }
     .pc-picker-clear {
-      position: absolute;
-      right: 8px;
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      padding: 2px 6px;
-      font-size: 0.85rem;
-      cursor: pointer;
+      position: absolute; right: 8px; background: transparent; border: none;
+      color: var(--muted); padding: 2px 6px; font-size: 0.85rem; cursor: pointer;
     }
     .pc-picker-clear:hover { color: #fff; transform: none; box-shadow: none; }
     .pc-picker-menu {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      right: 0;
-      max-height: 250px;
-      overflow-y: auto;
-      background: rgba(10, 15, 28, 0.98);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 14px;
-      padding: 6px;
-      z-index: 60;
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 260px; overflow-y: auto;
+      background: rgba(10, 15, 28, 0.98); backdrop-filter: blur(18px);
+      border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 14px; padding: 6px; z-index: 60;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.68);
     }
+    .pc-picker-group {
+      padding: 6px 10px 3px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.05em; color: #7dd3fc;
+    }
     .pc-picker-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 11px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.83rem;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 11px; border-radius: 10px; cursor: pointer; font-size: 0.83rem;
       transition: background 0.16s ease, transform 0.16s ease;
     }
-    .pc-picker-item:hover, .pc-picker-item.active {
-      background: rgba(56, 189, 248, 0.18);
-      transform: translateX(2px);
-    }
-    .pc-picker-sub {
-      font-size: 0.73rem;
-      color: var(--muted);
-    }
-    .pc-picker-status {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
+    .pc-picker-item:hover, .pc-picker-item.active { background: rgba(56, 189, 248, 0.18); transform: translateX(2px); }
+    .pc-picker-sub { font-size: 0.73rem; color: var(--muted); }
+    .pc-picker-status { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
     button {
-      background: rgba(30, 41, 59, 0.9);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 14px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
+      background: rgba(30, 41, 59, 0.9); color: var(--text); border: 1px solid var(--border);
+      border-radius: 11px; padding: 9px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
       transition: transform 0.2s var(--tv-ease), box-shadow 0.2s ease, filter 0.2s ease;
     }
-    button:hover, button:focus-visible {
-      transform: translateY(-1px) scale(1.02);
-      filter: brightness(1.1);
-      outline: none;
-    }
+    button:hover, button:focus-visible { transform: translateY(-1px) scale(1.02); filter: brightness(1.1); outline: none; }
     button:active { transform: scale(0.98); }
 
-    .btn-primary {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      border-color: rgba(125, 211, 252, 0.4);
-      color: #fff;
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35);
-    }
-    .btn-success {
-      background: linear-gradient(135deg, #059669, #10b981);
-      border-color: rgba(110, 231, 183, 0.45);
-      color: #022c22;
-      font-weight: 700;
-    }
-    .btn-danger {
-      background: linear-gradient(135deg, #dc2626, #ef4444);
-      border-color: rgba(252, 165, 165, 0.35);
-      color: #fff;
-    }
-    .btn-warning {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-      border-color: rgba(253, 230, 138, 0.4);
-      color: #1c1917;
-      font-weight: 700;
-    }
-    .btn-shutdown {
-      background: linear-gradient(135deg, #7f1d1d, #991b1b);
-      border-color: rgba(248, 113, 113, 0.55);
-      color: #fef2f2;
-      font-weight: 700;
-    }
+    .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); border-color: rgba(125, 211, 252, 0.4); color: #fff; box-shadow: 0 4px 14px rgba(2, 132, 199, 0.35); }
+    .btn-success { background: linear-gradient(135deg, #059669, #10b981); border-color: rgba(110, 231, 183, 0.45); color: #022c22; font-weight: 700; }
+    .btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); border-color: rgba(252, 165, 165, 0.35); color: #fff; }
+    .btn-warning { background: linear-gradient(135deg, #d97706, #f59e0b); border-color: rgba(253, 230, 138, 0.4); color: #1c1917; font-weight: 700; }
+    .btn-shutdown { background: linear-gradient(135deg, #7f1d1d, #991b1b); border-color: rgba(248, 113, 113, 0.55); color: #fef2f2; font-weight: 700; }
     .btn-sm { padding: 5px 10px; font-size: 0.75rem; border-radius: 9px; }
 
     .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
 
-    /* Tables */
     .table-wrap { overflow-x: auto; margin-top: 14px; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    th, td {
-      padding: 11px 10px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
-      text-align: left;
-      vertical-align: middle;
-    }
+    th, td { padding: 11px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); text-align: left; vertical-align: middle; }
     th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
     tbody tr { transition: background 0.18s ease; }
     tbody tr:hover { background: rgba(56, 189, 248, 0.07); }
 
     .days-group { display: flex; flex-wrap: wrap; gap: 8px; }
     .day-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 9px;
-      font-size: 0.78rem;
-      cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid var(--border);
+      padding: 6px 10px; border-radius: 9px; font-size: 0.78rem; cursor: pointer;
     }
     .day-chip input { width: auto; }
 
     .toggle-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: rgba(15, 23, 42, 0.88);
-      border: 1px solid var(--border);
-      padding: 9px 13px;
-      border-radius: 11px;
-      font-size: 0.82rem;
-      cursor: pointer;
-      user-select: none;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: rgba(15, 23, 42, 0.88); border: 1px solid var(--border);
+      padding: 9px 13px; border-radius: 11px; font-size: 0.82rem; cursor: pointer;
+      user-select: none; white-space: nowrap;
     }
     .toggle-chip input { width: auto; }
 
-    /* Modals */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(2, 6, 23, 0.8);
-      backdrop-filter: blur(8px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 950;
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 950;
       animation: fadeIn 0.2s ease;
     }
     .modal-card {
-      width: 100%;
-      max-width: 460px;
-      background: var(--glass-strong);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 18px;
-      padding: 22px;
+      width: 100%; max-width: 460px; background: var(--glass-strong);
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 22px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
     }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-header h2 { font-size: 1.05rem; }
 
     .toast {
-      position: fixed;
-      bottom: 22px;
-      right: 22px;
-      background: rgba(10, 15, 28, 0.96);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--primary);
-      color: var(--text);
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 0.85rem;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
-      z-index: 999;
-      display: none;
+      position: fixed; bottom: 22px; right: 22px; background: rgba(10, 15, 28, 0.96);
+      backdrop-filter: blur(12px); border: 1px solid var(--primary); color: var(--text);
+      padding: 11px 16px; border-radius: 12px; font-size: 0.85rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); z-index: 999; display: none;
       animation: slideUp 0.22s var(--tv-ease);
     }
 
@@ -741,11 +421,6 @@
             <label for="locationFilterSelect">Filter Lokasi / Lantai</label>
             <select id="locationFilterSelect" onchange="renderPcs()">
               <option value="">Semua Lokasi</option>
-              <option value="Lantai 1">Lantai 1</option>
-              <option value="Lantai 2">Lantai 2</option>
-              <option value="Lantai 3">Lantai 3</option>
-              <option value="Gedung">Gedung</option>
-              <option value="Auto-USB">Auto-USB</option>
             </select>
           </div>
           <div class="field">
@@ -781,18 +456,18 @@
       <div id="pcsGrid" class="grid-pcs"></div>
     </section>
 
-    <!-- TAB 2: TIMER & JADWAL -->
+    <!-- TAB 2: TIMER & JADWAL (DENGAN TARGET GRUP GEDUNG / LANTAI / RUANGAN / PC) -->
     <section id="tab-timers" class="tab-panel hidden">
       <div class="card" style="margin-bottom: 16px;">
-        <h2 style="font-size: 1rem; margin-bottom: 12px;">Buat Timer Hitung Mundur</h2>
+        <h2 style="font-size: 1rem; margin-bottom: 12px;">Buat Timer Hitung Mundur (Unit / Ruangan / Lantai / Gedung)</h2>
         <form id="timerForm" class="form-row">
-          <div class="field" style="min-width: 240px;">
-            <label>Cari &amp; Pilih Target PC</label>
+          <div class="field" style="min-width: 260px;">
+            <label>Cari &amp; Pilih Target (Gedung / Lantai / Ruangan / PC)</label>
             <div id="timerPickerContainer"></div>
           </div>
           <div class="field">
             <label>Judul / Keterangan</label>
-            <input id="timerTitle" type="text" placeholder="Misal: Kunci 30 menit" required />
+            <input id="timerTitle" type="text" placeholder="Misal: Kunci Lantai 3 - 30 menit" required />
           </div>
           <div class="field" style="max-width: 145px;">
             <label>Durasi (Menit)</label>
@@ -827,16 +502,16 @@
       </div>
 
       <div class="card">
-        <h2 style="font-size: 1rem; margin-bottom: 12px;">Buat Jadwal Otomatis Harian/Mingguan</h2>
+        <h2 style="font-size: 1rem; margin-bottom: 12px;">Buat Jadwal Otomatis Harian/Mingguan (Unit / Ruangan / Lantai / Gedung)</h2>
         <form id="scheduleForm">
           <div class="form-row">
-            <div class="field" style="min-width: 240px;">
-              <label>Cari &amp; Pilih Target PC</label>
+            <div class="field" style="min-width: 260px;">
+              <label>Cari &amp; Pilih Target (Gedung / Lantai / Ruangan / PC)</label>
               <div id="schedPickerContainer"></div>
             </div>
             <div class="field">
               <label>Nama Jadwal</label>
-              <input id="schedName" type="text" placeholder="Misal: Istirahat Siang" required />
+              <input id="schedName" type="text" placeholder="Misal: Istirahat Siang Lantai 1" required />
             </div>
             <div class="field" style="max-width: 135px;">
               <label>Jam Mulai</label>
@@ -852,6 +527,14 @@
                 <option value="lock">Kunci Layar (Lock)</option>
                 <option value="unlock">Buka Layar (Unlock)</option>
                 <option value="shutdown">Shutdown PC</option>
+              </select>
+            </div>
+            <div class="field" style="max-width: 175px;">
+              <label>Aksi Saat Selesai</label>
+              <select id="schedEndAction">
+                <option value="unlock">Buka Layar (Unlock)</option>
+                <option value="lock">Kunci Layar (Lock)</option>
+                <option value="none">Biarkan</option>
               </select>
             </div>
           </div>
@@ -897,12 +580,12 @@
       <div class="card">
         <h2 style="font-size: 1rem; margin-bottom: 6px;">Kirim Perintah Remote Control</h2>
         <p class="pc-meta" style="margin-bottom: 14px;">
-          Ketik nama PC atau lantai untuk mencari cepat tanpa menggulir daftar panjang, atau pilih target massal.
+          Ketik nama PC, ruangan, atau lantai untuk mencari cepat tanpa menggulir daftar panjang, atau pilih target massal.
         </p>
 
         <form id="remoteForm" class="form-row">
           <div class="field" style="min-width: 260px;">
-            <label>Cari &amp; Pilih PC Tujuan</label>
+            <label>Cari &amp; Pilih Target (Gedung / Lantai / Ruangan / PC)</label>
             <div id="remotePickerContainer"></div>
           </div>
           <div class="field" style="max-width: 210px;">
@@ -1110,10 +793,12 @@
       logs: [],
       settings: null,
       selectedIds: new Set(),
-      pollTimer: null
+      pollTimer: null,
+      schedulerTimer: null,
+      executedTimerIds: new Set(),
+      executedScheduleSlots: new Set()
     };
 
-    /* Smart TV Live Clock */
     function updateTvClock() {
       const el = document.getElementById("tvClock");
       if (!el) return;
@@ -1129,13 +814,12 @@
       el.style.borderColor = isError ? "#ef4444" : "#38bdf8";
       el.style.display = "block";
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { el.style.display = "none"; }, 3000);
+      showToast._t = setTimeout(() => { el.style.display = "none"; }, 3200);
     }
 
     function isPcOnline(pc) {
       if (!pc.last_seen) return false;
-      const diffSec = (Date.now() - new Date(pc.last_seen).getTime()) / 1000;
-      return diffSec <= OFFLINE_THRESHOLD_SEC;
+      return (Date.now() - new Date(pc.last_seen).getTime()) / 1000 <= OFFLINE_THRESHOLD_SEC;
     }
 
     function isPcAutoNew(pc) {
@@ -1146,6 +830,25 @@
 
     function hasPcViolation(pc) {
       return Boolean(pc.has_violation);
+    }
+
+    function getFloorLabel(pc) {
+      if (pc.floor_name && String(pc.floor_name).trim()) return String(pc.floor_name).trim();
+      const loc = String(pc.location || "").trim();
+      const lower = loc.toLowerCase();
+      if (lower.includes("lantai 1") || lower.includes("lt 1")) return "Lantai 1";
+      if (lower.includes("lantai 2") || lower.includes("lt 2")) return "Lantai 2";
+      if (lower.includes("lantai 3") || lower.includes("lt 3")) return "Lantai 3";
+      if (lower.includes("gedung")) return "Gedung";
+      return "";
+    }
+
+    function getRoomLabel(pc) {
+      if (pc.room_name && String(pc.room_name).trim()) return String(pc.room_name).trim();
+      const loc = String(pc.location || "").trim();
+      if (!loc || loc.toLowerCase() === "auto-usb") return "";
+      const parts = loc.split(/[•\-–—]/);
+      return parts.length > 1 ? parts.slice(1).join("•").trim() : loc;
     }
 
     function getLocationRank(location) {
@@ -1193,13 +896,9 @@
       const floor = document.getElementById(floorId).value;
       const room = document.getElementById(roomId).value.trim();
       const hidden = document.getElementById(hiddenId);
-      if (floor === "Kustom") {
-        hidden.value = room;
-      } else if (room) {
-        hidden.value = `${floor} • ${room}`;
-      } else {
-        hidden.value = floor;
-      }
+      if (floor === "Kustom") hidden.value = room;
+      else if (room) hidden.value = `${floor} • ${room}`;
+      else hidden.value = floor;
     }
 
     function fmtDate(iso) {
@@ -1216,7 +915,110 @@
     }
 
     /* =====================================================================
-       KOMPONEN SMART SEARCH PC PICKER (Remote Control, Timer, & Jadwal)
+       RESOLVER TARGET GRUP & DISPATCH PERINTAH DUA ARAH (PCS + COMMANDS)
+       ===================================================================== */
+    function parseTargetSpec(rawValue) {
+      const val = String(rawValue ?? "");
+      if (!val || val === "all||ALL" || val === "__ALL__") {
+        return { targetType: "all", targetValue: "ALL" };
+      }
+      if (val === "__SELECTED__") {
+        return { targetType: "selected", targetValue: "SELECTED" };
+      }
+      if (val.includes("||")) {
+        const [targetType, ...rest] = val.split("||");
+        return { targetType, targetValue: rest.join("||") };
+      }
+      return { targetType: "pc", targetValue: val };
+    }
+
+    function resolveTargetPcIds(pcs, targetType, targetValue) {
+      const list = Array.isArray(pcs) ? pcs : [];
+      if (targetType === "all") return list.map((p) => p.id).filter(Boolean);
+      if (targetType === "selected") return Array.from(state.selectedIds);
+      if (targetType === "floor") {
+        const f = String(targetValue || "").trim().toLowerCase();
+        return list.filter((p) => getFloorLabel(p).toLowerCase() === f).map((p) => p.id);
+      }
+      if (targetType === "room") {
+        const r = String(targetValue || "").trim().toLowerCase();
+        return list
+          .filter((p) => {
+            const room = getRoomLabel(p).toLowerCase();
+            const loc = String(p.location || "").trim().toLowerCase();
+            return room === r || loc === r;
+          })
+          .map((p) => p.id);
+      }
+      return targetValue ? [targetValue] : [];
+    }
+
+    function formatTargetDisplay(targetType, targetValue, fallbackPcId) {
+      if (targetType === "all" || (!targetType && !fallbackPcId)) return "SEMUA PC (GEDUNG)";
+      if (targetType === "floor") return `LANTAI: ${targetValue}`;
+      if (targetType === "room") return `RUANGAN: ${targetValue}`;
+      if (targetType === "selected") return "PC TERPILIH";
+      return fallbackPcId || targetValue || "-";
+    }
+
+    async function dispatchMonitorCommand(pcIds, commandType, message = "", extraPayload = {}) {
+      const ids = [...new Set((pcIds || []).filter(Boolean))];
+      if (!ids.length) return;
+
+      const now = new Date().toISOString();
+      const isUnlock = commandType === "unlock" || commandType === "reset";
+      const normalizedType = isUnlock ? "unlock" : commandType;
+
+      const pcsPatch = isUnlock
+        ? {
+            is_locked: false,
+            has_violation: false,
+            violation_reason: null,
+            violation_at: null,
+            lock_reason: "unlocked",
+            lock_message: "",
+            pending_command: "unlock",
+            command_requested_at: now
+          }
+        : normalizedType === "lock"
+          ? {
+              is_locked: true,
+              lock_reason: "manual",
+              lock_message: message || "Layar dikunci oleh admin gedung.",
+              pending_command: "lock",
+              command_requested_at: now
+            }
+          : {
+              pending_command: normalizedType,
+              command_requested_at: now
+            };
+
+      const batchSize = 25;
+      for (let i = 0; i < ids.length; i += batchSize) {
+        const chunk = ids.slice(i, i + batchSize);
+        const { error: pcErr } = await sb.from("pcs").update(pcsPatch).in("id", chunk);
+        if (pcErr) throw pcErr;
+
+        const payload = normalizedType === "lock"
+          ? { message: message || "Layar dikunci oleh admin gedung.", ...extraPayload }
+          : isUnlock
+            ? { reason: "unlocked", ...extraPayload }
+            : extraPayload;
+
+        const cmdRows = chunk.map((id) => ({
+          pc_id: id,
+          command_type: normalizedType,
+          payload,
+          status: "pending",
+          created_at: now
+        }));
+        const { error: cmdErr } = await sb.from("commands").insert(cmdRows);
+        if (cmdErr) throw cmdErr;
+      }
+    }
+
+    /* =====================================================================
+       SMART SEARCH PC PICKER (Mendukung Gedung / Lantai / Ruangan / PC)
        ===================================================================== */
     const pickers = {};
 
@@ -1226,11 +1028,11 @@
 
       const pickerState = {
         id: containerId,
-        value: config.defaultValue ?? "",
+        value: config.defaultValue ?? "all||ALL",
         allowSelected: Boolean(config.allowSelected),
-        allValue: config.allValue ?? "",
-        allLabel: config.allLabel ?? "Semua PC",
-        placeholder: config.placeholder ?? "Ketik nama PC / lantai..."
+        allValue: config.allValue ?? "all||ALL",
+        allLabel: config.allLabel ?? "Semua PC / Gedung",
+        placeholder: config.placeholder ?? "Ketik lantai, ruangan, atau nama PC..."
       };
       pickers[containerId] = pickerState;
 
@@ -1261,37 +1063,53 @@
       syncSmartPickerDisplay(containerId);
     }
 
-    function getSmartPickerItems(containerId, queryText) {
+    function getSmartPickerSections(containerId, queryText) {
       const cfg = pickers[containerId];
       const q = String(queryText || "").trim().toLowerCase();
-      const items = [];
+      const groups = [];
 
+      const general = [];
       if (cfg.allowSelected && state.selectedIds.size > 0) {
         const lbl = `PC Terpilih (${state.selectedIds.size} PC)`;
         if (!q || lbl.toLowerCase().includes(q) || "terpilih".includes(q)) {
-          items.push({ value: "__SELECTED__", label: lbl, sub: "Berdasarkan centang di Status & Kunci PC", online: true });
+          general.push({ value: "__SELECTED__", label: lbl, sub: "Berdasarkan centang di Status & Kunci PC", online: true });
         }
       }
-
       const allLbl = `${cfg.allLabel} (${state.pcs.length} PC)`;
-      if (!q || allLbl.toLowerCase().includes(q) || "semua".includes(q)) {
-        items.push({ value: cfg.allValue, label: allLbl, sub: "Targetkan seluruh PC terdaftar", online: null });
+      if (!q || allLbl.toLowerCase().includes(q) || "semua".includes(q) || "gedung".includes(q)) {
+        general.push({ value: cfg.allValue, label: allLbl, sub: "Targetkan seluruh PC di gedung", online: null });
       }
+      if (general.length) groups.push({ title: "Gedung / Pilihan Cepat", items: general });
 
-      for (const pc of state.pcs) {
-        const title = `${pc.label || pc.id}`;
-        const sub = `${pc.id}${pc.location ? " • " + pc.location : ""}${hasPcViolation(pc) ? " • ⚠️ PELANGGARAN" : ""}`;
-        const hay = `${title} ${sub}`.toLowerCase();
-        if (!q || hay.includes(q)) {
-          items.push({
-            value: pc.id,
-            label: title,
-            sub,
-            online: isPcOnline(pc)
-          });
-        }
-      }
-      return items;
+      const floors = [...new Set(state.pcs.map(getFloorLabel).filter(Boolean))].sort();
+      const floorItems = floors
+        .map((f) => {
+          const count = resolveTargetPcIds(state.pcs, "floor", f).length;
+          return { value: `floor||${f}`, label: `Lantai: ${f}`, sub: `${count} PC pada lantai ini`, online: true };
+        })
+        .filter((it) => !q || `${it.label} ${it.sub}`.toLowerCase().includes(q));
+      if (floorItems.length) groups.push({ title: "Per Lantai", items: floorItems });
+
+      const rooms = [...new Set(state.pcs.map(getRoomLabel).filter(Boolean))].sort();
+      const roomItems = rooms
+        .map((r) => {
+          const count = resolveTargetPcIds(state.pcs, "room", r).length;
+          return { value: `room||${r}`, label: `Ruangan: ${r}`, sub: `${count} PC pada ruangan ini`, online: true };
+        })
+        .filter((it) => !q || `${it.label} ${it.sub}`.toLowerCase().includes(q));
+      if (roomItems.length) groups.push({ title: "Per Ruangan / Lab", items: roomItems });
+
+      const pcItems = state.pcs
+        .map((pc) => ({
+          value: `pc||${pc.id}`,
+          label: pc.label || pc.id,
+          sub: `${pc.id}${pc.location ? " • " + pc.location : ""}${hasPcViolation(pc) ? " • ⚠️ PELANGGARAN" : ""}`,
+          online: isPcOnline(pc)
+        }))
+        .filter((it) => !q || `${it.label} ${it.sub}`.toLowerCase().includes(q));
+      if (pcItems.length) groups.push({ title: "Per Unit PC", items: pcItems });
+
+      return groups;
     }
 
     function renderSmartPickerMenu(containerId, queryText) {
@@ -1299,25 +1117,28 @@
       const menu = document.getElementById(`${containerId}_menu`);
       if (!cfg || !menu) return;
 
-      const items = getSmartPickerItems(containerId, queryText);
-      if (!items.length) {
-        menu.innerHTML = `<div class="pc-picker-item" style="cursor: default;"><span class="pc-picker-sub">Tidak ada PC yang cocok.</span></div>`;
+      const groups = getSmartPickerSections(containerId, queryText);
+      if (!groups.length) {
+        menu.innerHTML = `<div class="pc-picker-item" style="cursor: default;"><span class="pc-picker-sub">Tidak ada target yang cocok.</span></div>`;
         return;
       }
 
-      menu.innerHTML = items.map((item) => {
-        const active = item.value === cfg.value ? "active" : "";
-        const dotColor = item.online === true ? "#10b981" : item.online === false ? "#64748b" : "#38bdf8";
-        return `
-          <div class="pc-picker-item ${active}" onmousedown="selectSmartPickerItem('${containerId}', '${escapeHtml(item.value)}')">
-            <div>
-              <div style="font-weight: 600;">${escapeHtml(item.label)}</div>
-              <div class="pc-picker-sub">${escapeHtml(item.sub)}</div>
+      menu.innerHTML = groups.map((g) => `
+        <div class="pc-picker-group">${escapeHtml(g.title)}</div>
+        ${g.items.map((item) => {
+          const active = item.value === cfg.value ? "active" : "";
+          const dotColor = item.online === true ? "#10b981" : item.online === false ? "#64748b" : "#38bdf8";
+          return `
+            <div class="pc-picker-item ${active}" onmousedown="selectSmartPickerItem('${containerId}', '${escapeHtml(item.value)}')">
+              <div>
+                <div style="font-weight: 600;">${escapeHtml(item.label)}</div>
+                <div class="pc-picker-sub">${escapeHtml(item.sub)}</div>
+              </div>
+              <span class="pc-picker-status" style="background: ${dotColor}; box-shadow: ${item.online ? "0 0 8px #10b981" : "none"};"></span>
             </div>
-            <span class="pc-picker-status" style="background: ${dotColor}; box-shadow: ${item.online ? "0 0 8px #10b981" : "none"};"></span>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("")}
+      `).join("");
     }
 
     function selectSmartPickerItem(containerId, val) {
@@ -1353,12 +1174,22 @@
         cfg.value = cfg.allValue;
       }
 
-      if (cfg.value === cfg.allValue) {
+      const spec = parseTargetSpec(cfg.value);
+      if (spec.targetType === "all") {
         input.value = `${cfg.allLabel} (${state.pcs.length} PC)`;
         return;
       }
-
-      const pc = state.pcs.find((p) => p.id === cfg.value);
+      if (spec.targetType === "floor") {
+        const cnt = resolveTargetPcIds(state.pcs, "floor", spec.targetValue).length;
+        input.value = `Lantai: ${spec.targetValue} (${cnt} PC)`;
+        return;
+      }
+      if (spec.targetType === "room") {
+        const cnt = resolveTargetPcIds(state.pcs, "room", spec.targetValue).length;
+        input.value = `Ruangan: ${spec.targetValue} (${cnt} PC)`;
+        return;
+      }
+      const pc = state.pcs.find((p) => p.id === spec.targetValue);
       if (pc) {
         input.value = `${pc.label || pc.id} (${pc.id})`;
       } else {
@@ -1368,7 +1199,7 @@
     }
 
     function getSmartPickerValue(containerId) {
-      return pickers[containerId]?.value ?? "";
+      return pickers[containerId]?.value ?? "all||ALL";
     }
 
     document.addEventListener("click", (e) => {
@@ -1382,7 +1213,6 @@
       });
     });
 
-    /* Password Rotation Reminder */
     function checkPasswordRotationReminder(userId) {
       const key = `pw_updated_at_${userId}`;
       const last = localStorage.getItem(key);
@@ -1403,9 +1233,7 @@
       const email = document.getElementById("emailInput").value.trim();
       const password = document.getElementById("passwordInput").value;
       const { error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        document.getElementById("authError").textContent = error.message;
-      }
+      if (error) document.getElementById("authError").textContent = error.message;
     });
 
     async function logout() {
@@ -1419,16 +1247,13 @@
         document.getElementById("userEmailLabel").textContent = `Login sebagai: ${session.user.email}`;
         checkPasswordRotationReminder(session.user.id);
         refreshAll();
-        if (!state.pollTimer) {
-          state.pollTimer = setInterval(refreshAll, 5000);
-        }
+        if (!state.pollTimer) state.pollTimer = setInterval(refreshAll, 5000);
+        if (!state.schedulerTimer) state.schedulerTimer = setInterval(runClientSchedulerTick, 15000);
       } else {
         document.getElementById("appSection").classList.add("hidden");
         document.getElementById("authSection").classList.remove("hidden");
-        if (state.pollTimer) {
-          clearInterval(state.pollTimer);
-          state.pollTimer = null;
-        }
+        if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+        if (state.schedulerTimer) { clearInterval(state.schedulerTimer); state.schedulerTimer = null; }
       }
     });
 
@@ -1449,24 +1274,16 @@
       const pw1 = document.getElementById("newPasswordInput").value;
       const pw2 = document.getElementById("confirmPasswordInput").value;
       if (pw1 !== pw2) return showToast("Konfirmasi password tidak sama", true);
-
       const { data, error } = await sb.auth.updateUser({ password: pw1 });
       if (error) return showToast("Gagal ganti password: " + error.message, true);
-
-      if (data?.user?.id) {
-        localStorage.setItem(`pw_updated_at_${data.user.id}`, new Date().toISOString());
-      }
+      if (data?.user?.id) localStorage.setItem(`pw_updated_at_${data.user.id}`, new Date().toISOString());
       closeChangePasswordModal();
       showToast("Password akun berhasil diperbarui");
     });
 
     function switchTab(tabName) {
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tab === tabName);
-      });
-      document.querySelectorAll(".tab-panel").forEach((panel) => {
-        panel.classList.toggle("hidden", panel.id !== `tab-${tabName}`);
-      });
+      document.querySelectorAll(".tab-btn").forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabName));
+      document.querySelectorAll(".tab-panel").forEach((panel) => panel.classList.toggle("hidden", panel.id !== `tab-${tabName}`));
     }
 
     async function refreshAll() {
@@ -1515,10 +1332,7 @@
       const sel = document.getElementById("locationFilterSelect");
       const current = sel.value;
       const defaults = ["Lantai 1", "Lantai 2", "Lantai 3", "Gedung", "Auto-USB"];
-      const customLocs = Array.from(new Set(
-        state.pcs.map((p) => String(p.location || "").trim()).filter(Boolean)
-      )).sort(comparePcsByLocation);
-
+      const customLocs = Array.from(new Set(state.pcs.map((p) => String(p.location || "").trim()).filter(Boolean))).sort(comparePcsByLocation);
       const options = [`<option value="">Semua Lokasi</option>`];
       const seen = new Set([""]);
 
@@ -1530,9 +1344,7 @@
       }
 
       sel.innerHTML = options.join("");
-      if (current && Array.from(sel.options).some((o) => o.value === current)) {
-        sel.value = current;
-      }
+      if (current && Array.from(sel.options).some((o) => o.value === current)) sel.value = current;
     }
 
     function getFilteredPcs() {
@@ -1544,10 +1356,7 @@
       return state.pcs.filter((pc) => {
         if (onlyViolation && !hasPcViolation(pc)) return false;
         if (onlyAuto && !isPcAutoNew(pc)) return false;
-        if (locFilter) {
-          const pcLoc = String(pc.location || "").trim().toLowerCase();
-          if (!pcLoc.includes(locFilter)) return false;
-        }
+        if (locFilter && !String(pc.location || "").trim().toLowerCase().includes(locFilter)) return false;
         if (query) {
           const hay = `${pc.label || ""} ${pc.id || ""} ${pc.location || ""} ${pc.violation_reason || ""}`.toLowerCase();
           if (!hay.includes(query)) return false;
@@ -1557,8 +1366,8 @@
     }
 
     function renderSelectionLabel() {
-      const count = state.selectedIds.size;
-      document.getElementById("selectedCountLabel").textContent = `${count} PC dipilih • Gunakan tombol arah keyboard untuk navigasi kartu`;
+      document.getElementById("selectedCountLabel").textContent =
+        `${state.selectedIds.size} PC dipilih • Gunakan tombol arah keyboard untuk navigasi kartu`;
     }
 
     function togglePcSelection(pcId, checked) {
@@ -1569,8 +1378,7 @@
     }
 
     function selectVisiblePcs(select) {
-      const list = getFilteredPcs();
-      for (const pc of list) {
+      for (const pc of getFilteredPcs()) {
         if (select) state.selectedIds.add(pc.id);
         else state.selectedIds.delete(pc.id);
       }
@@ -1623,13 +1431,7 @@
           <div class="pc-tile ${online ? "is-online" : "is-offline"} ${violation ? "has-violation" : ""} ${checked ? "selected" : ""}" tabindex="0">
             <div class="card-header">
               <div class="card-title-wrap">
-                <input
-                  type="checkbox"
-                  class="pc-check"
-                  ${checked ? "checked" : ""}
-                  onchange="togglePcSelection('${escapeHtml(pc.id)}', this.checked)"
-                  aria-label="Pilih ${escapeHtml(pc.label || pc.id)}"
-                />
+                <input type="checkbox" class="pc-check" ${checked ? "checked" : ""} onchange="togglePcSelection('${escapeHtml(pc.id)}', this.checked)" aria-label="Pilih ${escapeHtml(pc.label || pc.id)}" />
                 <div>
                   <div class="pc-title">${escapeHtml(pc.label || pc.id)}</div>
                   <div class="pc-meta mono">${escapeHtml(pc.id)} ${pc.location ? "• " + escapeHtml(pc.location) : ""}</div>
@@ -1660,36 +1462,26 @@
       }).join("");
     }
 
-    /* Smart TV D-Pad / Arrow Key Navigation pada Grid Kartu */
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (!document.getElementById("editPcModal").classList.contains("hidden")) closeEditPcModal();
         if (!document.getElementById("changePasswordModal").classList.contains("hidden")) closeChangePasswordModal();
         return;
       }
-
       const active = document.activeElement;
       if (!active || !active.classList.contains("pc-tile")) return;
       const tiles = Array.from(document.querySelectorAll("#pcsGrid .pc-tile"));
       const idx = tiles.indexOf(active);
       if (idx === -1) return;
-
-      if (e.key === "ArrowRight" && tiles[idx + 1]) {
+      if (e.key === "ArrowRight" && tiles[idx + 1]) { e.preventDefault(); tiles[idx + 1].focus(); }
+      else if (e.key === "ArrowLeft" && tiles[idx - 1]) { e.preventDefault(); tiles[idx - 1].focus(); }
+      else if ((e.key === " " || e.key === "Enter") && e.target === active) {
         e.preventDefault();
-        tiles[idx + 1].focus();
-      } else if (e.key === "ArrowLeft" && tiles[idx - 1]) {
-        e.preventDefault();
-        tiles[idx - 1].focus();
-      } else if (e.key === " " || e.key === "Enter") {
-        if (e.target === active) {
-          e.preventDefault();
-          const cb = active.querySelector(".pc-check");
-          if (cb) cb.click();
-        }
+        active.querySelector(".pc-check")?.click();
       }
     });
 
-    // Modal Edit Nama & Lokasi PC
+    // Modal Edit PC
     function openEditPcModal(pcId) {
       const pc = state.pcs.find((p) => p.id === pcId);
       if (!pc) return;
@@ -1707,13 +1499,9 @@
       const floor = document.getElementById("editPcFloorSelect").value;
       const room = document.getElementById("editPcRoomInput").value.trim();
       const locInput = document.getElementById("editPcLocationInput");
-      if (floor === "Kustom") {
-        if (room) locInput.value = room;
-      } else if (room) {
-        locInput.value = `${floor} • ${room}`;
-      } else {
-        locInput.value = floor;
-      }
+      if (floor === "Kustom") { if (room) locInput.value = room; }
+      else if (room) locInput.value = `${floor} • ${room}`;
+      else locInput.value = floor;
     }
 
     function closeEditPcModal() {
@@ -1725,177 +1513,114 @@
       const id = document.getElementById("editPcIdInput").value.trim();
       const label = document.getElementById("editPcLabelInput").value.trim();
       const location = document.getElementById("editPcLocationInput").value.trim();
-
+      const parts = parseLocationParts(location);
       if (!label) return showToast("Nama PC tidak boleh kosong", true);
-
-      const { error } = await sb
-        .from("pcs")
-        .update({ label, location })
-        .eq("id", id);
-
+      const { error } = await sb.from("pcs").update({
+        label,
+        location,
+        floor_name: parts.floor === "Kustom" ? null : parts.floor,
+        room_name: parts.room || null
+      }).eq("id", id);
       if (error) return showToast("Gagal menyimpan perubahan PC: " + error.message, true);
       closeEditPcModal();
       showToast(`Identitas & lokasi PC ${id} diperbarui`);
       refreshAll();
     });
 
-    /* Inisialisasi 3 Smart Search Picker */
+    // Smart Pickers
     createSmartPcPicker("timerPickerContainer", {
-      defaultValue: "",
-      allValue: "",
-      allLabel: "Semua PC",
+      defaultValue: "all||ALL",
+      allValue: "all||ALL",
+      allLabel: "Semua PC / Gedung",
       allowSelected: false,
-      placeholder: "Ketik nama PC atau Semua PC..."
+      placeholder: "Ketik lantai, ruangan, atau nama PC..."
     });
 
     createSmartPcPicker("schedPickerContainer", {
-      defaultValue: "",
-      allValue: "",
-      allLabel: "Semua PC",
+      defaultValue: "all||ALL",
+      allValue: "all||ALL",
+      allLabel: "Semua PC / Gedung",
       allowSelected: false,
-      placeholder: "Ketik nama PC atau Semua PC..."
+      placeholder: "Ketik lantai, ruangan, atau nama PC..."
     });
 
     createSmartPcPicker("remotePickerContainer", {
-      defaultValue: "__ALL__",
-      allValue: "__ALL__",
-      allLabel: "Semua PC",
+      defaultValue: "all||ALL",
+      allValue: "all||ALL",
+      allLabel: "Semua PC / Gedung",
       allowSelected: true,
-      placeholder: "Cari PC tujuan (ketik nama/lantai)..."
+      placeholder: "Cari lantai, ruangan, atau PC tujuan..."
     });
 
     function renderPcSelects() {
-      if (state.selectedIds.size > 0 && pickers.remotePickerContainer?.value === "__ALL__") {
+      if (state.selectedIds.size > 0 && pickers.remotePickerContainer?.value === "all||ALL") {
         pickers.remotePickerContainer.value = "__SELECTED__";
       }
       ["timerPickerContainer", "schedPickerContainer", "remotePickerContainer"].forEach((id) => {
-        if (document.activeElement?.id !== `${id}_input`) {
-          syncSmartPickerDisplay(id);
-        }
+        if (document.activeElement?.id !== `${id}_input`) syncSmartPickerDisplay(id);
       });
     }
 
-    async function enqueueLockCommands(pcIds, locked, message) {
-      const rows = pcIds.map((pcId) => ({
-        pc_id: pcId,
-        command_type: locked ? "lock" : "unlock",
-        payload: locked ? { message: message || "Layar dikunci oleh admin gedung." } : { reason: "unlocked" },
-        status: "pending"
-      }));
-      const { error } = await sb.from("commands").insert(rows);
-      if (error) throw error;
-    }
-
     async function resetViolationAndUnlock(pcId) {
-      const { error } = await sb.from("pcs").update({
-        is_locked: false,
-        has_violation: false,
-        violation_reason: null,
-        violation_at: null,
-        lock_reason: "unlocked",
-        lock_message: ""
-      }).eq("id", pcId);
-
-      if (error) return showToast("Gagal mereset pelanggaran: " + error.message, true);
       try {
-        await enqueueLockCommands([pcId], false, "");
-      } catch (cmdErr) {
-        return showToast("Status direset, tapi gagal antre unlock: " + cmdErr.message, true);
+        await dispatchMonitorCommand([pcId], "unlock", "");
+        showToast(`Pelanggaran ${pcId} direset & layar dibuka`);
+        refreshAll();
+      } catch (err) {
+        showToast("Gagal mereset pelanggaran: " + err.message, true);
       }
-      showToast(`Pelanggaran ${pcId} direset & layar dibuka`);
-      refreshAll();
     }
 
     async function setSingleLock(pcId, locked) {
-      const msgInput = document.getElementById("bulkLockMsg").value.trim();
-      const message = locked ? (msgInput || "Layar dikunci oleh admin gedung.") : "";
-      const updatePayload = locked
-        ? { is_locked: true, lock_reason: "manual", lock_message: message }
-        : { is_locked: false, has_violation: false, violation_reason: null, violation_at: null, lock_reason: "unlocked", lock_message: "" };
-
-      const { error } = await sb.from("pcs").update(updatePayload).eq("id", pcId);
-
-      if (error) return showToast("Gagal mengubah status kunci: " + error.message, true);
+      const msg = locked ? (document.getElementById("bulkLockMsg").value.trim() || "Layar dikunci oleh admin gedung.") : "";
       try {
-        await enqueueLockCommands([pcId], locked, message);
-      } catch (cmdErr) {
-        return showToast("Status tersimpan, tapi gagal antre perintah: " + cmdErr.message, true);
+        await dispatchMonitorCommand([pcId], locked ? "lock" : "unlock", msg);
+        showToast(locked ? `PC ${pcId} dikunci` : `PC ${pcId} dibuka`);
+        refreshAll();
+      } catch (err) {
+        showToast("Gagal mengubah status kunci: " + err.message, true);
       }
-      showToast(locked ? `PC ${pcId} dikunci` : `PC ${pcId} dibuka`);
-      refreshAll();
     }
 
     async function setAllLock(locked) {
       if (!state.pcs.length) return;
-      const msgInput = document.getElementById("bulkLockMsg").value.trim();
-      const message = locked ? (msgInput || "Layar dikunci oleh admin gedung.") : "";
-      const updatePayload = locked
-        ? { is_locked: true, lock_reason: "manual", lock_message: message }
-        : { is_locked: false, has_violation: false, violation_reason: null, violation_at: null, lock_reason: "unlocked", lock_message: "" };
-
-      const { error } = await sb.from("pcs").update(updatePayload).neq("id", "");
-
-      if (error) return showToast("Gagal mengubah status massal: " + error.message, true);
+      const msg = locked ? (document.getElementById("bulkLockMsg").value.trim() || "Layar dikunci oleh admin gedung.") : "";
       try {
-        await enqueueLockCommands(state.pcs.map((p) => p.id), locked, message);
-      } catch (cmdErr) {
-        return showToast("Status tersimpan, tapi gagal antre perintah: " + cmdErr.message, true);
+        await dispatchMonitorCommand(state.pcs.map((p) => p.id), locked ? "lock" : "unlock", msg);
+        showToast(locked ? "Semua PC dikunci" : "Semua PC dibuka");
+        refreshAll();
+      } catch (err) {
+        showToast("Gagal mengubah status massal: " + err.message, true);
       }
-      showToast(locked ? "Semua PC dikunci" : "Semua PC dibuka");
-      refreshAll();
     }
 
     async function sendBulkCommand(commandType, payload = {}) {
       const ids = Array.from(state.selectedIds);
       if (!ids.length) return showToast("Centang minimal satu PC terlebih dahulu", true);
-
-      if (commandType === "shutdown") {
-        if (!confirm(`Matikan (Shutdown) ${ids.length} PC terpilih sekarang?`)) return;
+      if (commandType === "shutdown" && !confirm(`Matikan (Shutdown) ${ids.length} PC terpilih sekarang?`)) return;
+      const msg = commandType === "lock" ? (payload.message || document.getElementById("bulkLockMsg").value.trim() || "Layar dikunci oleh admin gedung.") : "";
+      try {
+        await dispatchMonitorCommand(ids, commandType, msg, payload);
+        showToast(`Perintah ${commandType} dikirim ke ${ids.length} PC terpilih`);
+        refreshAll();
+      } catch (err) {
+        showToast("Gagal mengirim perintah massal: " + err.message, true);
       }
-
-      if (commandType === "lock" || commandType === "unlock") {
-        const locked = commandType === "lock";
-        const msgInput = document.getElementById("bulkLockMsg").value.trim();
-        const message = locked ? (payload.message || msgInput || "Layar dikunci oleh admin gedung.") : "";
-        const updatePayload = locked
-          ? { is_locked: true, lock_reason: "manual", lock_message: message }
-          : { is_locked: false, has_violation: false, violation_reason: null, violation_at: null, lock_reason: "unlocked", lock_message: "" };
-
-        const { error } = await sb.from("pcs").update(updatePayload).in("id", ids);
-
-        if (error) return showToast("Gagal memperbarui kunci PC terpilih: " + error.message, true);
-        try {
-          await enqueueLockCommands(ids, locked, message);
-        } catch (cmdErr) {
-          return showToast("Status tersimpan, tapi gagal antre perintah: " + cmdErr.message, true);
-        }
-        showToast(locked ? `${ids.length} PC terpilih dikunci` : `${ids.length} PC terpilih direset & dibuka`);
-        return refreshAll();
-      }
-
-      const rows = ids.map((pcId) => ({
-        pc_id: pcId,
-        command_type: commandType,
-        payload,
-        status: "pending"
-      }));
-      const { error } = await sb.from("commands").insert(rows);
-      if (error) return showToast("Gagal mengirim perintah massal: " + error.message, true);
-      showToast(`Perintah ${commandType} dikirim ke ${ids.length} PC terpilih`);
-      refreshAll();
     }
 
-    // Timers
+    // Timers (Unit / Ruangan / Lantai / Gedung)
     document.getElementById("timerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const pcId = getSmartPickerValue("timerPickerContainer") || null;
+      const spec = parseTargetSpec(getSmartPickerValue("timerPickerContainer"));
       const title = document.getElementById("timerTitle").value.trim();
       const minutes = parseInt(document.getElementById("timerMinutes").value, 10);
       const action = document.getElementById("timerAction").value;
       const endsAt = new Date(Date.now() + minutes * 60 * 1000).toISOString();
 
       const { error } = await sb.from("timers").insert({
-        pc_id: pcId,
+        pc_id: spec.targetType === "pc" ? spec.targetValue : null,
+        target_type: spec.targetType,
+        target_value: spec.targetValue,
         title,
         duration_seconds: minutes * 60,
         ends_at: endsAt,
@@ -1903,7 +1628,7 @@
         is_active: true
       });
       if (error) return showToast("Gagal membuat timer: " + error.message, true);
-      showToast("Timer aktif");
+      showToast(`Timer aktif untuk ${formatTargetDisplay(spec.targetType, spec.targetValue)}`);
       document.getElementById("timerTitle").value = "";
       document.getElementById("timerMinutes").value = 15;
       refreshAll();
@@ -1921,44 +1646,47 @@
         tbody.innerHTML = `<tr><td colspan="6" class="pc-meta">Belum ada timer.</td></tr>`;
         return;
       }
-      tbody.innerHTML = state.timers.map((t) => `
-        <tr>
-          <td>${escapeHtml(t.title || "-")}</td>
-          <td class="mono">${escapeHtml(t.pc_id || "SEMUA PC")}</td>
-          <td>${fmtDate(t.ends_at)}</td>
-          <td><span class="badge ${t.action_on_expire === "shutdown" ? "b-offline" : t.action_on_expire === "lock" ? "b-locked" : "b-unlocked"}">${escapeHtml(t.action_on_expire)}</span></td>
-          <td>${t.is_active ? "Aktif" : "Nonaktif"}</td>
-          <td>
-            <button class="btn-sm" onclick="toggleTimer('${t.id}', ${!t.is_active})">${t.is_active ? "Matikan" : "Aktifkan"}</button>
-          </td>
-        </tr>
-      `).join("");
+      tbody.innerHTML = state.timers.map((t) => {
+        const targetText = formatTargetDisplay(t.target_type, t.target_value, t.pc_id);
+        return `
+          <tr>
+            <td>${escapeHtml(t.title || "-")}</td>
+            <td class="mono">${escapeHtml(targetText)}</td>
+            <td>${fmtDate(t.ends_at)}</td>
+            <td><span class="badge ${t.action_on_expire === "shutdown" ? "b-offline" : t.action_on_expire === "lock" ? "b-locked" : "b-unlocked"}">${escapeHtml(t.action_on_expire)}</span></td>
+            <td>${t.is_active ? "Aktif" : "Nonaktif"}</td>
+            <td><button class="btn-sm" onclick="toggleTimer('${t.id}', ${!t.is_active})">${t.is_active ? "Matikan" : "Aktifkan"}</button></td>
+          </tr>
+        `;
+      }).join("");
     }
 
-    // Schedules
+    // Schedules (Unit / Ruangan / Lantai / Gedung + Aksi Selesai)
     document.getElementById("scheduleForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const pcId = getSmartPickerValue("schedPickerContainer") || null;
+      const spec = parseTargetSpec(getSmartPickerValue("schedPickerContainer"));
       const name = document.getElementById("schedName").value.trim();
       const start = document.getElementById("schedStart").value;
       const end = document.getElementById("schedEnd").value;
       const action = document.getElementById("schedAction").value;
+      const endAction = document.getElementById("schedEndAction").value;
       const days = Array.from(document.querySelectorAll("#daysGroup input:checked")).map((c) => parseInt(c.value, 10));
-
       if (!days.length) return showToast("Pilih minimal satu hari", true);
 
       const { error } = await sb.from("schedules").insert({
-        pc_id: pcId,
+        pc_id: spec.targetType === "pc" ? spec.targetValue : null,
+        target_type: spec.targetType,
+        target_value: spec.targetValue,
         name,
         days_of_week: days,
         start_time: start.length === 5 ? start + ":00" : start,
         end_time: end.length === 5 ? end + ":00" : end,
         action_on_start: action,
-        action_on_end: action === "lock" ? "unlock" : "none",
+        action_on_end: endAction,
         is_active: true
       });
       if (error) return showToast("Gagal menyimpan jadwal: " + error.message, true);
-      showToast("Jadwal tersimpan");
+      showToast(`Jadwal tersimpan untuk ${formatTargetDisplay(spec.targetType, spec.targetValue)}`);
       document.getElementById("schedName").value = "";
       refreshAll();
     });
@@ -1984,13 +1712,17 @@
       }
       tbody.innerHTML = state.schedules.map((s) => {
         const daysStr = (s.days_of_week || []).map((d) => DAY_NAMES[d] || d).join(", ");
+        const targetText = formatTargetDisplay(s.target_type, s.target_value, s.pc_id);
         return `
           <tr>
             <td>${escapeHtml(s.name)}</td>
-            <td class="mono">${escapeHtml(s.pc_id || "SEMUA PC")}</td>
+            <td class="mono">${escapeHtml(targetText)}</td>
             <td>${escapeHtml(daysStr)}</td>
             <td class="mono">${escapeHtml(String(s.start_time).slice(0,5))} - ${escapeHtml(String(s.end_time).slice(0,5))}</td>
-            <td><span class="badge ${s.action_on_start === "shutdown" ? "b-offline" : s.action_on_start === "lock" ? "b-locked" : "b-unlocked"}">${escapeHtml(s.action_on_start)}</span></td>
+            <td>
+              <span class="badge ${s.action_on_start === "lock" ? "b-locked" : "b-unlocked"}">${escapeHtml(s.action_on_start)}</span>
+              ${s.action_on_end && s.action_on_end !== "none" ? `<span class="badge b-auto">→ ${escapeHtml(s.action_on_end)}</span>` : ""}
+            </td>
             <td>${s.is_active ? "Aktif" : "Nonaktif"}</td>
             <td>
               <button class="btn-sm" onclick="toggleSchedule('${s.id}', ${!s.is_active})">${s.is_active ? "Matikan" : "Aktifkan"}</button>
@@ -1999,6 +1731,63 @@
           </tr>
         `;
       }).join("");
+    }
+
+    // Eksekusi Timer & Jadwal berbasis Grup
+    async function runClientSchedulerTick() {
+      if (!state.pcs.length) return;
+      const now = new Date();
+      const nowMs = now.getTime();
+      const dayOfWeek = now.getDay();
+      const hhmm = now.toTimeString().slice(0, 5);
+
+      for (const t of state.timers || []) {
+        if (!t.is_active || !t.ends_at || state.executedTimerIds.has(t.id)) continue;
+        if (new Date(t.ends_at).getTime() <= nowMs) {
+          const tType = t.target_type || (t.pc_id ? "pc" : "all");
+          const tVal = t.target_value || t.pc_id || "ALL";
+          const ids = resolveTargetPcIds(state.pcs, tType, tVal);
+          state.executedTimerIds.add(t.id);
+          try {
+            await dispatchMonitorCommand(ids, t.action_on_expire || "lock", `Timer berakhir: ${t.title || ""}`);
+            await sb.from("timers").update({ is_active: false }).eq("id", t.id);
+            showToast(`Timer "${t.title}" dieksekusi ke ${ids.length} PC`);
+            refreshAll();
+          } catch (err) {
+            console.error(err);
+          }
+        }
+      }
+
+      for (const s of state.schedules || []) {
+        if (!s.is_active) continue;
+        const days = s.days_of_week || [];
+        if (!days.includes(dayOfWeek)) continue;
+        const sType = s.target_type || (s.pc_id ? "pc" : "all");
+        const sVal = s.target_value || s.pc_id || "ALL";
+        const ids = resolveTargetPcIds(state.pcs, sType, sVal);
+
+        const startHM = String(s.start_time || "").slice(0, 5);
+        const endHM = String(s.end_time || "").slice(0, 5);
+        const dateKey = now.toISOString().slice(0, 10);
+
+        if (startHM === hhmm && s.action_on_start) {
+          const slotKey = `${s.id}:${dateKey}:start:${startHM}`;
+          if (!state.executedScheduleSlots.has(slotKey)) {
+            state.executedScheduleSlots.add(slotKey);
+            await dispatchMonitorCommand(ids, s.action_on_start, `Jadwal: ${s.name}`);
+            showToast(`Jadwal "${s.name}" (${s.action_on_start}) dijalankan ke ${ids.length} PC`);
+          }
+        }
+        if (endHM === hhmm && s.action_on_end && s.action_on_end !== "none") {
+          const slotKey = `${s.id}:${dateKey}:end:${endHM}`;
+          if (!state.executedScheduleSlots.has(slotKey)) {
+            state.executedScheduleSlots.add(slotKey);
+            await dispatchMonitorCommand(ids, s.action_on_end, `Selesai jadwal: ${s.name}`);
+            showToast(`Jadwal selesai "${s.name}" (${s.action_on_end}) dijalankan ke ${ids.length} PC`);
+          }
+        }
+      }
     }
 
     // Remote Control
@@ -2018,52 +1807,30 @@
     renderRemotePayloadInput();
 
     function resolveRemoteTargets() {
-      const target = getSmartPickerValue("remotePickerContainer");
-      if (!target) return [];
-      if (target === "__SELECTED__") return Array.from(state.selectedIds);
-      if (target === "__ALL__") return state.pcs.map((p) => p.id);
-      return [target];
+      const spec = parseTargetSpec(getSmartPickerValue("remotePickerContainer"));
+      return resolveTargetPcIds(state.pcs, spec.targetType, spec.targetValue);
     }
 
     async function dispatchRemoteCommand(targetIds, type, payload = {}) {
-      if (!targetIds.length) return showToast("Pilih PC tujuan terlebih dahulu", true);
-      if (type === "shutdown") {
-        if (!confirm(`Matikan (Shutdown) ${targetIds.length} PC target sekarang?`)) return;
+      if (!targetIds.length) return showToast("Pilih target PC terlebih dahulu", true);
+      if (type === "shutdown" && !confirm(`Matikan (Shutdown) ${targetIds.length} PC target sekarang?`)) return;
+      try {
+        await dispatchMonitorCommand(targetIds, type, payload.message || "", payload);
+        showToast(`Perintah ${type} dikirim ke ${targetIds.length} PC`);
+        refreshAll();
+      } catch (err) {
+        showToast("Gagal mengirim perintah: " + err.message, true);
       }
-
-      if (type === "lock" || type === "unlock") {
-        const locked = type === "lock";
-        const message = locked ? (payload.message || "Layar dikunci via remote control") : "";
-        const updatePayload = locked
-          ? { is_locked: true, lock_reason: "manual", lock_message: message }
-          : { is_locked: false, has_violation: false, violation_reason: null, violation_at: null, lock_reason: "unlocked", lock_message: "" };
-
-        const { error: pcErr } = await sb.from("pcs").update(updatePayload).in("id", targetIds);
-        if (pcErr) return showToast("Gagal memperbarui kunci PC: " + pcErr.message, true);
-      }
-
-      const rows = targetIds.map((pcId) => ({
-        pc_id: pcId,
-        command_type: type,
-        payload,
-        status: "pending"
-      }));
-      const { error } = await sb.from("commands").insert(rows);
-      if (error) return showToast("Gagal mengirim perintah: " + error.message, true);
-      showToast(`Perintah ${type} dikirim ke ${targetIds.length} PC`);
-      refreshAll();
     }
 
     document.getElementById("remoteForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const type = document.getElementById("remoteType").value;
       const targetIds = resolveRemoteTargets();
-
       let payload = {};
       const raw = (document.getElementById("remotePayloadVal")?.value || "").trim();
-      if (type === "lock" && raw && raw !== "-") {
-        payload = { message: raw };
-      } else if (type === "hotkey") {
+      if (type === "lock" && raw && raw !== "-") payload = { message: raw };
+      else if (type === "hotkey") {
         const keys = raw.split(",").map((k) => k.trim()).filter(Boolean);
         if (!keys.length) return showToast("Isi kombinasi tombol hotkey", true);
         payload = { keys };
@@ -2071,13 +1838,11 @@
         if (!raw) return showToast("Isi perintah whitelist", true);
         payload = { command: raw };
       }
-
       await dispatchRemoteCommand(targetIds, type, payload);
     });
 
     async function quickRemoteAction(type) {
-      const targetIds = resolveRemoteTargets();
-      await dispatchRemoteCommand(targetIds, type, {});
+      await dispatchRemoteCommand(resolveRemoteTargets(), type, {});
     }
 
     async function sendQuickCommand(pcId, commandType) {
@@ -2109,8 +1874,14 @@
       const id = document.getElementById("newPcId").value.trim();
       const label = document.getElementById("newPcLabel").value.trim();
       const location = document.getElementById("newPcLocation").value.trim() || "Lantai 1";
-
-      const { error } = await sb.from("pcs").upsert({ id, label, location });
+      const parts = parseLocationParts(location);
+      const { error } = await sb.from("pcs").upsert({
+        id,
+        label,
+        location,
+        floor_name: parts.floor === "Kustom" ? null : parts.floor,
+        room_name: parts.room || null
+      });
       if (error) return showToast("Gagal menambah PC: " + error.message, true);
       showToast(`PC ${id} tersimpan`);
       e.target.reset();
@@ -2133,13 +1904,11 @@
       const clientSecret = document.getElementById("secretInput").value.trim();
       const hb = parseInt(document.getElementById("hbInput").value, 10);
       if (!clientSecret) return showToast("Client Secret tidak boleh kosong", true);
-
       const { error } = await sb.from("settings").update({
         client_secret: clientSecret,
         heartbeat_interval_sec: hb,
         updated_at: new Date().toISOString()
       }).eq("id", 1);
-
       if (error) return showToast("Gagal menyimpan pengaturan: " + error.message, true);
       showToast("Pengaturan tersimpan");
       refreshAll();
