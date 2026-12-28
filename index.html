@@ -254,7 +254,7 @@
     }
     .pc-picker-clear:hover { color: #fff; transform: none; box-shadow: none; }
     .pc-picker-menu {
-      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 260px; overflow-y: auto;
+      position: absolute; top: calc(100% + 6px); left: 0; right: 0; max-height: 280px; overflow-y: auto;
       background: rgba(10, 15, 28, 0.98); backdrop-filter: blur(18px);
       border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 14px; padding: 6px; z-index: 60;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.68);
@@ -456,7 +456,7 @@
       <div id="pcsGrid" class="grid-pcs"></div>
     </section>
 
-    <!-- TAB 2: TIMER & JADWAL (DENGAN TARGET GRUP GEDUNG / LANTAI / RUANGAN / PC) -->
+    <!-- TAB 2: TIMER & JADWAL -->
     <section id="tab-timers" class="tab-panel hidden">
       <div class="card" style="margin-bottom: 16px;">
         <h2 style="font-size: 1rem; margin-bottom: 12px;">Buat Timer Hitung Mundur (Unit / Ruangan / Lantai / Gedung)</h2>
@@ -832,23 +832,34 @@
       return Boolean(pc.has_violation);
     }
 
+    /* Parser lantai & ruangan: prioritaskan kolom location agar tidak tertimpa nilai default */
     function getFloorLabel(pc) {
-      if (pc.floor_name && String(pc.floor_name).trim()) return String(pc.floor_name).trim();
       const loc = String(pc.location || "").trim();
-      const lower = loc.toLowerCase();
-      if (lower.includes("lantai 1") || lower.includes("lt 1")) return "Lantai 1";
-      if (lower.includes("lantai 2") || lower.includes("lt 2")) return "Lantai 2";
-      if (lower.includes("lantai 3") || lower.includes("lt 3")) return "Lantai 3";
-      if (lower.includes("gedung")) return "Gedung";
-      return "";
+      const matchLoc = loc.match(/ (?:lantai|lt\.?|fl\.?)\s*([0-9]+|[a-z0-9]+)/i);
+      if (matchLoc) return `Lantai ${matchLoc[1].toUpperCase()}`;
+
+      const floor = String(pc.floor_name || "").trim();
+      const matchFloor = floor.match(/ (?:lantai|lt\.?|fl\.?)\s*([0-9]+|[a-z0-9]+)/i);
+      if (matchFloor) return `Lantai ${matchFloor[1].toUpperCase()}`;
+
+      if (/gedung/i.test(loc || floor)) return "Gedung";
+      return floor || "";
     }
 
     function getRoomLabel(pc) {
-      if (pc.room_name && String(pc.room_name).trim()) return String(pc.room_name).trim();
       const loc = String(pc.location || "").trim();
-      if (!loc || loc.toLowerCase() === "auto-usb") return "";
-      const parts = loc.split(/[•\-–—]/);
-      return parts.length > 1 ? parts.slice(1).join("•").trim() : loc;
+      if (loc && loc.toLowerCase() !== "auto-usb") {
+        const parts = loc.split(/\s*[•|\-–—/]\s*/);
+        if (parts.length > 1) {
+          return parts
+            .filter((p) => !/^(lantai|lt\.?|fl\.?)\s*\d+/i.test(p))
+            .join(" • ")
+            .trim();
+        }
+        if (!/^(lantai|lt\.?|fl\.?)\s*\d+$/i.test(loc)) return loc;
+      }
+      const room = String(pc.room_name || "").trim();
+      return room && room.toLowerCase() !== "lab umum" ? room : "";
     }
 
     function getLocationRank(location) {
@@ -1018,7 +1029,7 @@
     }
 
     /* =====================================================================
-       SMART SEARCH PC PICKER (Mendukung Gedung / Lantai / Ruangan / PC)
+       SMART SEARCH PC PICKER (Gedung / Lantai / Ruangan / PC)
        ===================================================================== */
     const pickers = {};
 
