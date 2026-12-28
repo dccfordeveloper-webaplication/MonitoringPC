@@ -290,11 +290,33 @@
     .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
 
     .table-wrap { overflow-x: auto; margin-top: 14px; }
+    .table-scroll {
+      max-height: 430px;
+      overflow-y: auto;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(56, 189, 248, 0.45) rgba(15, 23, 42, 0.6);
+    }
+    .table-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .table-scroll::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 999px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.45); border-radius: 999px; }
+    .table-scroll::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.72); }
+    .table-scroll thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(12, 19, 35, 0.97);
+      backdrop-filter: blur(10px);
+    }
+
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
     th, td { padding: 11px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); text-align: left; vertical-align: middle; }
     th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.04em; }
     tbody tr { transition: background 0.18s ease; }
     tbody tr:hover { background: rgba(56, 189, 248, 0.07); }
+
+    .row-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
     .days-group { display: flex; flex-wrap: wrap; gap: 8px; }
     .day-chip {
@@ -318,9 +340,10 @@
       animation: fadeIn 0.2s ease;
     }
     .modal-card {
-      width: 100%; max-width: 460px; background: var(--glass-strong);
+      width: 100%; max-width: 500px; background: var(--glass-strong);
       border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 22px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      max-height: 92vh; overflow-y: auto;
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-header h2 { font-size: 1.05rem; }
@@ -484,7 +507,7 @@
           <button type="submit" class="btn-primary">Aktifkan Timer</button>
         </form>
 
-        <div class="table-wrap">
+        <div class="table-wrap table-scroll" style="max-height: 320px;">
           <table>
             <thead>
               <tr>
@@ -556,7 +579,7 @@
           </div>
         </form>
 
-        <div class="table-wrap">
+        <div class="table-wrap table-scroll" style="max-height: 320px;">
           <table>
             <thead>
               <tr>
@@ -578,7 +601,10 @@
     <!-- TAB 3: REMOTE CONTROL CEPAT -->
     <section id="tab-remote" class="tab-panel hidden">
       <div class="card">
-        <h2 style="font-size: 1rem; margin-bottom: 6px;">Kirim Perintah Remote Control</h2>
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+          <h2 style="font-size: 1rem;">Kirim Perintah Remote Control</h2>
+          <span id="commandsCountMeta" class="pc-meta"></span>
+        </div>
         <p class="pc-meta" style="margin-bottom: 14px;">
           Ketik nama PC, ruangan, atau lantai untuk mencari cepat tanpa menggulir daftar panjang, atau pilih target massal.
         </p>
@@ -610,7 +636,7 @@
           <button type="button" class="btn-shutdown btn-sm" onclick="quickRemoteAction('shutdown')">Shutdown Cepat</button>
         </div>
 
-        <div class="table-wrap">
+        <div class="table-wrap table-scroll" style="max-height: 420px;">
           <table>
             <thead>
               <tr>
@@ -680,8 +706,11 @@
     <!-- TAB 5: LOG AKTIVITAS -->
     <section id="tab-logs" class="tab-panel hidden">
       <div class="card">
-        <h2 style="font-size: 1rem; margin-bottom: 12px;">Log Aktivitas Terbaru</h2>
-        <div class="table-wrap">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;">
+          <h2 style="font-size: 1rem;">Log Aktivitas Terbaru</h2>
+          <span id="logsCountMeta" class="pc-meta"></span>
+        </div>
+        <div class="table-wrap table-scroll" style="max-height: 520px; margin-top: 0;">
           <table>
             <thead>
               <tr>
@@ -696,6 +725,128 @@
         </div>
       </div>
     </section>
+  </div>
+
+  <!-- MODAL EDIT TIMER -->
+  <div id="editTimerModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeEditTimerModal()">
+    <form id="editTimerForm" class="modal-card">
+      <div class="modal-header">
+        <h2>Edit &amp; Sesuaikan Timer</h2>
+        <button type="button" class="btn-sm" onclick="closeEditTimerModal()">✕</button>
+      </div>
+      <input id="editTimerIdInput" type="hidden" />
+      <div class="form-row">
+        <div class="field">
+          <label>Target (Gedung / Lantai / Ruangan / PC)</label>
+          <div id="editTimerPickerContainer"></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="editTimerTitleInput">Judul / Keterangan</label>
+          <input id="editTimerTitleInput" type="text" required placeholder="Judul timer" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="editTimerMinutesInput">Durasi Baru (Menit dari sekarang)</label>
+          <input id="editTimerMinutesInput" type="number" min="1" max="1440" value="15" required />
+        </div>
+        <div class="field">
+          <label for="editTimerActionSelect">Aksi Saat Habis</label>
+          <select id="editTimerActionSelect">
+            <option value="lock">Kunci Layar (Lock)</option>
+            <option value="unlock">Buka Layar (Unlock)</option>
+            <option value="shutdown">Shutdown PC</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom: 4px;">
+        <label class="toggle-chip" style="width: 100%;">
+          <input id="editTimerActiveCheck" type="checkbox" checked />
+          Langsung Aktifkan Timer Sekarang
+        </label>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px;">
+        <button type="button" onclick="closeEditTimerModal()">Batal</button>
+        <button type="submit" class="btn-primary">Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL EDIT JADWAL -->
+  <div id="editScheduleModal" class="modal-backdrop hidden" onclick="if (event.target === this) closeEditScheduleModal()">
+    <form id="editScheduleForm" class="modal-card">
+      <div class="modal-header">
+        <h2>Edit &amp; Sesuaikan Jadwal</h2>
+        <button type="button" class="btn-sm" onclick="closeEditScheduleModal()">✕</button>
+      </div>
+      <input id="editSchedIdInput" type="hidden" />
+      <div class="form-row">
+        <div class="field">
+          <label>Target (Gedung / Lantai / Ruangan / PC)</label>
+          <div id="editSchedPickerContainer"></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="editSchedNameInput">Nama Jadwal</label>
+          <input id="editSchedNameInput" type="text" required placeholder="Nama jadwal" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="editSchedStartInput">Jam Mulai</label>
+          <input id="editSchedStartInput" type="time" required />
+        </div>
+        <div class="field">
+          <label for="editSchedEndInput">Jam Selesai</label>
+          <input id="editSchedEndInput" type="time" required />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="editSchedActionSelect">Aksi Saat Mulai</label>
+          <select id="editSchedActionSelect">
+            <option value="lock">Kunci Layar (Lock)</option>
+            <option value="unlock">Buka Layar (Unlock)</option>
+            <option value="shutdown">Shutdown PC</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="editSchedEndActionSelect">Aksi Saat Selesai</label>
+          <select id="editSchedEndActionSelect">
+            <option value="unlock">Buka Layar (Unlock)</option>
+            <option value="lock">Kunci Layar (Lock)</option>
+            <option value="none">Biarkan</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label>Hari Berlaku</label>
+          <div class="days-group" id="editDaysGroup">
+            <label class="day-chip"><input type="checkbox" value="1" /> Sen</label>
+            <label class="day-chip"><input type="checkbox" value="2" /> Sel</label>
+            <label class="day-chip"><input type="checkbox" value="3" /> Rab</label>
+            <label class="day-chip"><input type="checkbox" value="4" /> Kam</label>
+            <label class="day-chip"><input type="checkbox" value="5" /> Jum</label>
+            <label class="day-chip"><input type="checkbox" value="6" /> Sab</label>
+            <label class="day-chip"><input type="checkbox" value="0" /> Min</label>
+          </div>
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom: 4px;">
+        <label class="toggle-chip" style="width: 100%;">
+          <input id="editSchedActiveCheck" type="checkbox" checked />
+          Jadwal Aktif
+        </label>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px;">
+        <button type="button" onclick="closeEditScheduleModal()">Batal</button>
+        <button type="submit" class="btn-primary">Simpan Perubahan</button>
+      </div>
+    </form>
   </div>
 
   <!-- MODAL EDIT NAMA & LOKASI PC -->
@@ -1213,6 +1364,12 @@
       return pickers[containerId]?.value ?? "all||ALL";
     }
 
+    function setSmartPickerValue(containerId, val) {
+      if (!pickers[containerId]) return;
+      pickers[containerId].value = val;
+      syncSmartPickerDisplay(containerId);
+    }
+
     document.addEventListener("click", (e) => {
       Object.keys(pickers).forEach((id) => {
         const wrap = document.querySelector(`[data-picker="${id}"]`);
@@ -1301,10 +1458,10 @@
       try {
         const [pcsRes, timersRes, schedRes, cmdRes, logRes, setRes] = await Promise.all([
           sb.from("pcs").select("*"),
-          sb.from("timers").select("*").order("created_at", { ascending: false }).limit(30),
+          sb.from("timers").select("*").order("created_at", { ascending: false }).limit(50),
           sb.from("schedules").select("*").order("created_at", { ascending: false }),
-          sb.from("commands").select("*").order("created_at", { ascending: false }).limit(40),
-          sb.from("activity_logs").select("*").order("created_at", { ascending: false }).limit(50),
+          sb.from("commands").select("*").order("created_at", { ascending: false }).limit(60),
+          sb.from("activity_logs").select("*").order("created_at", { ascending: false }).limit(80),
           sb.from("settings").select("*").eq("id", 1).maybeSingle()
         ]);
 
@@ -1476,6 +1633,8 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
         if (!document.getElementById("editPcModal").classList.contains("hidden")) closeEditPcModal();
+        if (!document.getElementById("editTimerModal").classList.contains("hidden")) closeEditTimerModal();
+        if (!document.getElementById("editScheduleModal").classList.contains("hidden")) closeEditScheduleModal();
         if (!document.getElementById("changePasswordModal").classList.contains("hidden")) closeChangePasswordModal();
         return;
       }
@@ -1538,7 +1697,7 @@
       refreshAll();
     });
 
-    // Smart Pickers
+    // Smart Pickers (Form Utama & Modal Edit)
     createSmartPcPicker("timerPickerContainer", {
       defaultValue: "all||ALL",
       allValue: "all||ALL",
@@ -1547,7 +1706,23 @@
       placeholder: "Ketik lantai, ruangan, atau nama PC..."
     });
 
+    createSmartPcPicker("editTimerPickerContainer", {
+      defaultValue: "all||ALL",
+      allValue: "all||ALL",
+      allLabel: "Semua PC / Gedung",
+      allowSelected: false,
+      placeholder: "Ketik lantai, ruangan, atau nama PC..."
+    });
+
     createSmartPcPicker("schedPickerContainer", {
+      defaultValue: "all||ALL",
+      allValue: "all||ALL",
+      allLabel: "Semua PC / Gedung",
+      allowSelected: false,
+      placeholder: "Ketik lantai, ruangan, atau nama PC..."
+    });
+
+    createSmartPcPicker("editSchedPickerContainer", {
       defaultValue: "all||ALL",
       allValue: "all||ALL",
       allLabel: "Semua PC / Gedung",
@@ -1567,7 +1742,7 @@
       if (state.selectedIds.size > 0 && pickers.remotePickerContainer?.value === "all||ALL") {
         pickers.remotePickerContainer.value = "__SELECTED__";
       }
-      ["timerPickerContainer", "schedPickerContainer", "remotePickerContainer"].forEach((id) => {
+      ["timerPickerContainer", "editTimerPickerContainer", "schedPickerContainer", "editSchedPickerContainer", "remotePickerContainer"].forEach((id) => {
         if (document.activeElement?.id !== `${id}_input`) syncSmartPickerDisplay(id);
       });
     }
@@ -1619,7 +1794,9 @@
       }
     }
 
-    // Timers (Unit / Ruangan / Lantai / Gedung)
+    // =====================================================================
+    // TIMERS: TAMBAH, AKTIF/MATIKAN, EDIT, HAPUS
+    // =====================================================================
     document.getElementById("timerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const spec = parseTargetSpec(getSmartPickerValue("timerPickerContainer"));
@@ -1646,8 +1823,80 @@
     });
 
     async function toggleTimer(id, active) {
-      const { error } = await sb.from("timers").update({ is_active: active }).eq("id", id);
+      const timer = state.timers.find((t) => String(t.id) === String(id));
+      const patch = { is_active: active };
+      if (active && timer) {
+        state.executedTimerIds.delete(timer.id);
+        const isExpired = !timer.ends_at || new Date(timer.ends_at).getTime() <= Date.now();
+        if (isExpired) {
+          const durSec = Number(timer.duration_seconds) > 0 ? Number(timer.duration_seconds) : 15 * 60;
+          patch.ends_at = new Date(Date.now() + durSec * 1000).toISOString();
+        }
+      }
+      const { error } = await sb.from("timers").update(patch).eq("id", id);
       if (error) return showToast(error.message, true);
+      showToast(active ? "Timer diaktifkan kembali" : "Timer dinonaktifkan");
+      refreshAll();
+    }
+
+    function openEditTimerModal(id) {
+      const t = state.timers.find((item) => String(item.id) === String(id));
+      if (!t) return;
+
+      const tType = t.target_type || (t.pc_id ? "pc" : "all");
+      const tVal = t.target_value || t.pc_id || "ALL";
+      const pickerVal = tType === "all" ? "all||ALL" : `${tType}||${tVal}`;
+
+      document.getElementById("editTimerIdInput").value = t.id;
+      setSmartPickerValue("editTimerPickerContainer", pickerVal);
+      document.getElementById("editTimerTitleInput").value = t.title || "";
+      const mins = Number(t.duration_seconds) > 0 ? Math.max(1, Math.round(Number(t.duration_seconds) / 60)) : 15;
+      document.getElementById("editTimerMinutesInput").value = mins;
+      document.getElementById("editTimerActionSelect").value = t.action_on_expire || "lock";
+      document.getElementById("editTimerActiveCheck").checked = true;
+
+      document.getElementById("editTimerModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("editTimerTitleInput").focus(), 30);
+    }
+
+    function closeEditTimerModal() {
+      document.getElementById("editTimerModal").classList.add("hidden");
+    }
+
+    document.getElementById("editTimerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editTimerIdInput").value;
+      const spec = parseTargetSpec(getSmartPickerValue("editTimerPickerContainer"));
+      const title = document.getElementById("editTimerTitleInput").value.trim();
+      const minutes = parseInt(document.getElementById("editTimerMinutesInput").value, 10);
+      const action = document.getElementById("editTimerActionSelect").value;
+      const isActive = document.getElementById("editTimerActiveCheck").checked;
+      const endsAt = new Date(Date.now() + minutes * 60 * 1000).toISOString();
+
+      const { error } = await sb.from("timers").update({
+        pc_id: spec.targetType === "pc" ? spec.targetValue : null,
+        target_type: spec.targetType,
+        target_value: spec.targetValue,
+        title,
+        duration_seconds: minutes * 60,
+        ends_at: endsAt,
+        action_on_expire: action,
+        is_active: isActive
+      }).eq("id", id);
+
+      if (error) return showToast("Gagal memperbarui timer: " + error.message, true);
+      state.executedTimerIds.delete(id);
+      closeEditTimerModal();
+      showToast("Timer berhasil diperbarui");
+      refreshAll();
+    });
+
+    async function deleteTimer(id) {
+      if (!confirm("Hapus perintah timer ini secara permanen?")) return;
+      const { error } = await sb.from("timers").delete().eq("id", id);
+      if (error) return showToast("Gagal menghapus timer: " + error.message, true);
+      state.executedTimerIds.delete(id);
+      showToast("Timer dihapus");
       refreshAll();
     }
 
@@ -1665,14 +1914,22 @@
             <td class="mono">${escapeHtml(targetText)}</td>
             <td>${fmtDate(t.ends_at)}</td>
             <td><span class="badge ${t.action_on_expire === "shutdown" ? "b-offline" : t.action_on_expire === "lock" ? "b-locked" : "b-unlocked"}">${escapeHtml(t.action_on_expire)}</span></td>
-            <td>${t.is_active ? "Aktif" : "Nonaktif"}</td>
-            <td><button class="btn-sm" onclick="toggleTimer('${t.id}', ${!t.is_active})">${t.is_active ? "Matikan" : "Aktifkan"}</button></td>
+            <td>${t.is_active ? `<span class="badge b-online">Aktif</span>` : `<span class="pc-meta">Nonaktif</span>`}</td>
+            <td>
+              <div class="row-actions">
+                <button class="btn-sm" onclick="toggleTimer('${escapeHtml(t.id)}', ${!t.is_active})">${t.is_active ? "Matikan" : "Aktifkan"}</button>
+                <button class="btn-primary btn-sm" onclick="openEditTimerModal('${escapeHtml(t.id)}')">Edit</button>
+                <button class="btn-danger btn-sm" onclick="deleteTimer('${escapeHtml(t.id)}')">Hapus</button>
+              </div>
+            </td>
           </tr>
         `;
       }).join("");
     }
 
-    // Schedules (Unit / Ruangan / Lantai / Gedung + Aksi Selesai)
+    // =====================================================================
+    // SCHEDULES: TAMBAH, AKTIF/MATIKAN, EDIT, HAPUS
+    // =====================================================================
     document.getElementById("scheduleForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const spec = parseTargetSpec(getSmartPickerValue("schedPickerContainer"));
@@ -1705,10 +1962,74 @@
     async function toggleSchedule(id, active) {
       const { error } = await sb.from("schedules").update({ is_active: active }).eq("id", id);
       if (error) return showToast(error.message, true);
+      showToast(active ? "Jadwal diaktifkan" : "Jadwal dinonaktifkan");
       refreshAll();
     }
 
+    function openEditScheduleModal(id) {
+      const s = state.schedules.find((item) => String(item.id) === String(id));
+      if (!s) return;
+
+      const sType = s.target_type || (s.pc_id ? "pc" : "all");
+      const sVal = s.target_value || s.pc_id || "ALL";
+      const pickerVal = sType === "all" ? "all||ALL" : `${sType}||${sVal}`;
+
+      document.getElementById("editSchedIdInput").value = s.id;
+      setSmartPickerValue("editSchedPickerContainer", pickerVal);
+      document.getElementById("editSchedNameInput").value = s.name || "";
+      document.getElementById("editSchedStartInput").value = String(s.start_time || "12:00").slice(0, 5);
+      document.getElementById("editSchedEndInput").value = String(s.end_time || "13:00").slice(0, 5);
+      document.getElementById("editSchedActionSelect").value = s.action_on_start || "lock";
+      document.getElementById("editSchedEndActionSelect").value = s.action_on_end || "unlock";
+      document.getElementById("editSchedActiveCheck").checked = Boolean(s.is_active);
+
+      const daySet = new Set((s.days_of_week || []).map(Number));
+      document.querySelectorAll("#editDaysGroup input").forEach((cb) => {
+        cb.checked = daySet.has(Number(cb.value));
+      });
+
+      document.getElementById("editScheduleModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("editSchedNameInput").focus(), 30);
+    }
+
+    function closeEditScheduleModal() {
+      document.getElementById("editScheduleModal").classList.add("hidden");
+    }
+
+    document.getElementById("editScheduleForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("editSchedIdInput").value;
+      const spec = parseTargetSpec(getSmartPickerValue("editSchedPickerContainer"));
+      const name = document.getElementById("editSchedNameInput").value.trim();
+      const start = document.getElementById("editSchedStartInput").value;
+      const end = document.getElementById("editSchedEndInput").value;
+      const action = document.getElementById("editSchedActionSelect").value;
+      const endAction = document.getElementById("editSchedEndActionSelect").value;
+      const isActive = document.getElementById("editSchedActiveCheck").checked;
+      const days = Array.from(document.querySelectorAll("#editDaysGroup input:checked")).map((c) => parseInt(c.value, 10));
+      if (!days.length) return showToast("Pilih minimal satu hari", true);
+
+      const { error } = await sb.from("schedules").update({
+        pc_id: spec.targetType === "pc" ? spec.targetValue : null,
+        target_type: spec.targetType,
+        target_value: spec.targetValue,
+        name,
+        days_of_week: days,
+        start_time: start.length === 5 ? start + ":00" : start,
+        end_time: end.length === 5 ? end + ":00" : end,
+        action_on_start: action,
+        action_on_end: endAction,
+        is_active: isActive
+      }).eq("id", id);
+
+      if (error) return showToast("Gagal memperbarui jadwal: " + error.message, true);
+      closeEditScheduleModal();
+      showToast("Jadwal berhasil diperbarui");
+      refreshAll();
+    });
+
     async function deleteSchedule(id) {
+      if (!confirm("Hapus jadwal otomatis ini secara permanen?")) return;
       const { error } = await sb.from("schedules").delete().eq("id", id);
       if (error) return showToast(error.message, true);
       showToast("Jadwal dihapus");
@@ -1734,10 +2055,13 @@
               <span class="badge ${s.action_on_start === "lock" ? "b-locked" : "b-unlocked"}">${escapeHtml(s.action_on_start)}</span>
               ${s.action_on_end && s.action_on_end !== "none" ? `<span class="badge b-auto">→ ${escapeHtml(s.action_on_end)}</span>` : ""}
             </td>
-            <td>${s.is_active ? "Aktif" : "Nonaktif"}</td>
+            <td>${s.is_active ? `<span class="badge b-online">Aktif</span>` : `<span class="pc-meta">Nonaktif</span>`}</td>
             <td>
-              <button class="btn-sm" onclick="toggleSchedule('${s.id}', ${!s.is_active})">${s.is_active ? "Matikan" : "Aktifkan"}</button>
-              <button class="btn-danger btn-sm" onclick="deleteSchedule('${s.id}')">Hapus</button>
+              <div class="row-actions">
+                <button class="btn-sm" onclick="toggleSchedule('${escapeHtml(s.id)}', ${!s.is_active})">${s.is_active ? "Matikan" : "Aktifkan"}</button>
+                <button class="btn-primary btn-sm" onclick="openEditScheduleModal('${escapeHtml(s.id)}')">Edit</button>
+                <button class="btn-danger btn-sm" onclick="deleteSchedule('${escapeHtml(s.id)}')">Hapus</button>
+              </div>
             </td>
           </tr>
         `;
@@ -1861,6 +2185,9 @@
     }
 
     function renderCommands() {
+      const meta = document.getElementById("commandsCountMeta");
+      if (meta) meta.textContent = `${state.commands.length} riwayat terbaru (gulir tabel)`;
+
       const tbody = document.getElementById("commandsBody");
       if (!state.commands.length) {
         tbody.innerHTML = `<tr><td colspan="6" class="pc-meta">Belum ada riwayat perintah.</td></tr>`;
@@ -1926,6 +2253,9 @@
     });
 
     function renderLogs() {
+      const meta = document.getElementById("logsCountMeta");
+      if (meta) meta.textContent = `${state.logs.length} log terbaru (gulir tabel)`;
+
       const tbody = document.getElementById("logsBody");
       if (!state.logs.length) {
         tbody.innerHTML = `<tr><td colspan="4" class="pc-meta">Belum ada log aktivitas.</td></tr>`;
